@@ -15,9 +15,18 @@ const moderationDb = path.resolve(process.env.MODERATION_DB_PATH || path.join(re
 const topicsFile = path.resolve(process.env.TOPIC_COVERAGE_PATH || path.join(repoRoot, 'data', 'topic_coverage.json'));
 const lexicon = path.resolve(process.env.BAD_KEYWORDS_PATH || path.join(repoRoot, 'config', 'bad_content_keywords.json'));
 const scanExport = path.join(project, 'public', 'data', 'bad-content-review.json');
+const xlsxExport = path.join(project, 'public', 'data', 'keyword-flags.xlsx');
+const publicLexicon = path.join(project, 'public', 'data', 'bad_content_keywords.json');
 const pythonBin = process.env.CRAWLER_PYTHON || path.join(repoRoot, '.venv', 'Scripts', 'python.exe');
 const port = Number(process.env.PORT || 4173);
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml' };
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
 
 function openDb(readOnly = true) {
   // Prefer URI read-only so a live crawler WAL writer does not block the dashboard forever.
@@ -109,23 +118,111 @@ function readScanSummary() {
   }
 }
 
+async function buildMergedLexiconFile() {
+  const { stdout } = await runPython([
+    path.join(repoRoot, 'scripts', 'build_lexicon.py'),
+    '--lexicon', lexicon,
+    '--swear', path.join(repoRoot, 'config', 'persian_swear_words.json'),
+    '--output', publicLexicon,
+  ], 60_000);
+  try { return JSON.parse(stdout); }
+  catch { return { wrote: publicLexicon, raw: stdout }; }
+}
+
+async function readMergedLexicon() {
+  try {
+    return JSON.parse(await readFile(publicLexicon, 'utf8'));
+  } catch {
+    await buildMergedLexiconFile();
+    return JSON.parse(await readFile(publicLexicon, 'utf8'));
+  }
+}
+
 async function lexiconInfo() {
-  const raw = JSON.parse(await readFile(lexicon, 'utf8'));
+  const raw = await readMergedLexicon();
   const categories = Object.fromEntries(Object.entries(raw.categories || {}).map(([k, v]) => [k, {
     severity: v.severity,
     policy_hint: v.policy_hint,
     terms: (v.terms || []).length,
   }]));
-  return { version: raw.version, purpose: raw.purpose, categories, path: lexicon };
+  return {
+    version: raw.version,
+    purpose: raw.purpose,
+    engine: raw.engine,
+    compiled_terms: Array.isArray(raw.compiled_terms) ? raw.compiled_terms.length : undefined,
+    categories,
+    path: lexicon,
+    external_sources: raw.external_sources || [],
+  };
+}
+
+function runPython(args, timeoutMs = 300_000) {
+  return new Promise(async (resolve, reject) => {
+    try { await access(pythonBin, fsConstants.F_OK); } catch {
+      return reject(new Error(`Python not found at ${pythonBin}`));
+    }
+    const child = spawn(pythonBin, args, { cwd: repoRoot, windowsHide: true });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`Python timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.on('error', err => { clearTimeout(timer); reject(err); });
+    child.on('close', code => {
+      clearTimeout(timer);
+      if (code !== 0) return reject(new Error(stderr || stdout || `exit ${code}`));
+      resolve({ stdout, stderr });
+    });
+  });
+}
+
+function classificationRequest(payload, timeoutMs = 45_000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(pythonBin, [path.join(repoRoot, 'scripts', 'classification_mvp.py')],
+      { cwd: repoRoot, windowsHide: true });
+    let out = '';
+    let err = '';
+    const timer = setTimeout(() => { child.kill(); reject(new Error('Classification timed out')); }, timeoutMs);
+    child.stdout.on('data', chunk => { out += chunk; });
+    child.stderr.on('data', chunk => { err += chunk; });
+    child.on('error', error => { clearTimeout(timer); reject(error); });
+    child.on('close', code => {
+      clearTimeout(timer);
+      try {
+        const parsed = JSON.parse(out);
+        if (code !== 0 || !parsed.ok) reject(new Error(parsed.error || 'Classification failed'));
+        else resolve(parsed.data);
+      } catch (error) { reject(new Error(err.slice(0, 500) || String(error))); }
+    });
+    child.stdin.end(JSON.stringify(payload), 'utf8');
+  });
+}
+
+async function exportKeywordXlsx(runId = null) {
+  const args = [
+    path.join(repoRoot, 'scripts', 'export_keyword_flags_xlsx.py'),
+    '--results-db', moderationDb,
+    '--output', xlsxExport,
+  ];
+  if (runId) args.push('--run-id', runId);
+  const { stdout } = await runPython(args, 120_000);
+  try { return JSON.parse(stdout); }
+  catch { return { wrote: xlsxExport, raw: stdout }; }
+}
+
+async function syncPublicLexicon() {
+  try {
+    await buildMergedLexiconFile();
+  } catch {
+    try { await writeFile(publicLexicon, await readFile(lexicon)); } catch { /* best-effort */ }
+  }
 }
 
 function runPythonScan(pages) {
-  return new Promise(async (resolve, reject) => {
-    try { await access(pythonBin, fsConstants.X_OK); } catch {
-      try { await access(pythonBin, fsConstants.F_OK); } catch {
-        return reject(new Error(`Python not found at ${pythonBin}`));
-      }
-    }
+  return (async () => {
     const args = [
       path.join(repoRoot, 'scripts', 'scan_bad_content.py'),
       '--database', database,
@@ -134,17 +231,26 @@ function runPythonScan(pages) {
       '--pages', String(pages),
       '--export', scanExport,
     ];
-    const child = spawn(pythonBin, args, { cwd: repoRoot, windowsHide: true });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', chunk => { stdout += chunk; });
-    child.stderr.on('data', chunk => { stderr += chunk; });
-    child.on('error', reject);
-    child.on('close', code => {
-      if (code !== 0) return reject(new Error(stderr || stdout || `scan exited ${code}`));
-      try { resolve(JSON.parse(stdout)); }
-      catch { resolve({ ok: true, stdout, summary: readScanSummary() }); }
+    const { stdout } = await runPython(args, 600_000);
+    let scanRequest;
+    try { scanRequest = JSON.parse(stdout); }
+    catch { scanRequest = { ok: true, stdout }; }
+    let xlsx = null;
+    try { xlsx = await exportKeywordXlsx(scanRequest.run_id || scanRequest?.scan?.run_id || null); }
+    catch (error) { xlsx = { error: error instanceof Error ? error.message : String(error) }; }
+    return { scanRequest, summary: readScanSummary(), xlsx };
+  })();
+}
+
+function sendFile(res, filePath, downloadName) {
+  return readFile(filePath).then(bytes => {
+    res.writeHead(200, {
+      'Content-Type': mime[path.extname(filePath)] || 'application/octet-stream',
+      'Content-Disposition': `attachment; filename="${downloadName}"`,
+      'Cache-Control': 'no-store',
+      'Content-Length': bytes.length,
     });
+    res.end(bytes);
   });
 }
 
@@ -246,10 +352,89 @@ if (process.argv.includes('--export')) {
         scanning = runPythonScan(pages)
           .then(async result => {
             await refresh();
-            return { scanRequest: result, summary: readScanSummary(), crawl: current };
+            return { ...result, crawl: current };
           })
           .finally(() => { scanning = null; });
         return json(res, 200, await scanning);
+      }
+
+      if (url.pathname === '/api/detector/lexicon' && req.method === 'GET') {
+        await syncPublicLexicon();
+        return json(res, 200, await readMergedLexicon());
+      }
+      if (url.pathname.startsWith('/api/classification/')) {
+        const action = url.pathname.split('/')[3];
+        if (action === 'status' && req.method === 'GET') return json(res, 200, await classificationRequest({ action }));
+        if (action === 'list' && req.method === 'GET') return json(res, 200, await classificationRequest({
+          action, query: url.searchParams.get('q') || '', status: url.searchParams.get('status') || '', limit: 50,
+        }));
+        if (action === 'export' && req.method === 'GET') {
+          const format = url.searchParams.get('format') === 'csv' ? 'csv' : 'jsonl';
+          const result = await classificationRequest({ action, format });
+          res.writeHead(200, { 'Content-Type': format === 'csv' ? 'text/csv; charset=utf-8' : 'application/x-ndjson; charset=utf-8',
+            'Content-Disposition': `attachment; filename="verified-labels.${format}"`, 'Cache-Control': 'no-store' });
+          return res.end('\ufeff' + result.content);
+        }
+        if (['classify', 'annotate', 'batch'].includes(action) && req.method === 'POST') {
+          const body = await readBody(req);
+          if (action === 'batch' && (Number(body.limit) < 1 || Number(body.limit) > 2000))
+            return json(res, 400, { error: 'Batch limit must be 1–2000' });
+          return json(res, 200, await classificationRequest({ action, ...body }, action === 'batch' ? 300_000 : 45_000));
+        }
+        return json(res, 405, { error: 'Method not allowed' });
+      }
+      if (url.pathname === '/api/detector/tag' && req.method === 'POST') {
+        const body = await readBody(req);
+        const text = String(body.text || '');
+        const stdout = await new Promise((resolve, reject) => {
+          const child = spawn(pythonBin, [
+            path.join(repoRoot, 'scripts', 'tag_text.py'),
+            '--lexicon', lexicon,
+          ], { cwd: repoRoot, windowsHide: true });
+          let out = '';
+          let err = '';
+          const timer = setTimeout(() => { child.kill(); reject(new Error('tag timed out')); }, 30_000);
+          child.stdout.on('data', chunk => { out += chunk; });
+          child.stderr.on('data', chunk => { err += chunk; });
+          child.on('error', e => { clearTimeout(timer); reject(e); });
+          child.on('close', code => {
+            clearTimeout(timer);
+            if (code !== 0) reject(new Error(err || out || `exit ${code}`));
+            else resolve(out);
+          });
+          child.stdin.end(text, 'utf8');
+        });
+        return json(res, 200, JSON.parse(stdout));
+      }
+      if (url.pathname === '/api/detector/tag.xlsx' && req.method === 'POST') {
+        const body = await readBody(req);
+        const tags = Array.isArray(body.tags) ? body.tags : [];
+        const tmpJson = path.join(project, 'public', 'data', '_live-tags.json');
+        await writeFile(tmpJson, JSON.stringify({
+          text: String(body.text || ''),
+          tags,
+          exportedAt: new Date().toISOString(),
+        }, null, 2));
+        const out = path.join(project, 'public', 'data', 'live-tags.xlsx');
+        const { stdout } = await runPython([
+          path.join(repoRoot, 'scripts', 'export_live_tags_xlsx.py'),
+          '--input', tmpJson,
+          '--output', out,
+        ], 60_000);
+        void stdout;
+        return sendFile(res, out, `live-tags-${Date.now()}.xlsx`);
+      }
+      if (url.pathname === '/api/detector/export.xlsx' && req.method === 'GET') {
+        try {
+          await access(xlsxExport, fsConstants.F_OK);
+        } catch {
+          await exportKeywordXlsx();
+        }
+        return sendFile(res, xlsxExport, 'keyword-flags.xlsx');
+      }
+      if (url.pathname === '/api/detector/export.xlsx' && req.method === 'POST') {
+        await exportKeywordXlsx();
+        return sendFile(res, xlsxExport, 'keyword-flags.xlsx');
       }
 
       if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Unknown API route' });
@@ -268,8 +453,12 @@ if (process.argv.includes('--export')) {
     }
   }).listen(port, '127.0.0.1', () => {
     console.log(`Control dashboard: http://127.0.0.1:${port}/control.html`);
+    console.log(`Detector:          http://127.0.0.1:${port}/detector.html`);
     console.log(`Crawl review:      http://127.0.0.1:${port}/crawl-review.html`);
     // Start after listen so a blocked SQLite open cannot prevent binding the port.
-    setImmediate(() => { void refresh(); });
+    setImmediate(() => {
+      void syncPublicLexicon();
+      void refresh();
+    });
   });
 }

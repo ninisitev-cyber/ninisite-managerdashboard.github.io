@@ -1,23 +1,46 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123246">
-  <meta name="description" content="گزارش خوانا و به‌روز از وضعیت خزش نی‌نی‌سایت، پوشش URL، صفحه‌بندی و خطاها">
-  <title>بازبینی خزش | دیدبان نی‌نی‌سایت</title>
+  <meta name="description" content="Readable crawl coverage report: URLs, pagination, and failures">
+  <title data-i18n-title="crawlTitle">Crawl review | Ninisite Watch</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./crawl-review.css">
+  <link rel="stylesheet" href="./detector.css">
   <script type="module" src="./assets/crawl-review.js"></script>
 </head>
-<body>
-  <a class="skip" href="#review">رفتن به گزارش</a>
-  <header class="site-header"><div class="wrap header-inner"><a class="brand" href="./index.html">دیدبان نی‌نی‌سایت</a><nav aria-label="ناوبری اصلی"><a href="./index.html">داشبورد</a><a href="./control.html">مرکز کنترل</a><a aria-current="page" href="./crawl-review.html">بازبینی خزش</a><a href="./ninisite_all_in_one.html">گزارش تحلیلی</a></nav></div></header>
+<body class="ltr">
+  <a class="skip" href="#review" data-i18n="crawlSkip">Skip to report</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="./index.html" data-i18n="brand">Ninisite Watch</a>
+    <nav data-i18n-aria="navMain" aria-label="Main">
+      <a href="./index.html" data-i18n="navDashboard">Dashboard</a>
+      <a href="./control.html" data-i18n="navControl">Control</a>
+      <a href="./detector.html" data-i18n="navDetector">Detector</a>
+      <a href="./classification.html">رده‌بندی محتوا</a>
+      <a aria-current="page" href="./crawl-review.html" data-i18n="navCrawlReview">Crawl review</a>
+      <a href="./ninisite_all_in_one.html" data-i18n="navAnalysis">Analysis report</a>
+    </nav>
+    <div class="lang-switch" data-lang-switch data-i18n-aria="langSwitch" aria-label="Language"></div>
+  </div></header>
   <main id="review" class="wrap">
-    <section class="hero"><div><p class="eyebrow">CRAWL REVIEW / بازبینی گردآوری</p><h1>خزش سایت در چه وضعیتی است؟</h1><p class="lead">این صفحه وضعیت نشانی‌ها، صفحه‌های موفق، صفحه‌بندی و خطاهای خزش را از داده‌های ثبت‌شده نشان می‌دهد. شمار «در انتظار» با کشف پیوندهای تازه ممکن است افزایش یابد.</p></div><div class="actions"><button type="button" id="update" class="primary">به‌روزرسانی تحلیل</button><p id="source-mode" aria-live="polite">در حال خواندن داده…</p></div></section>
+    <section class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="crawlEyebrow">CRAWL REVIEW</p>
+        <h1 data-i18n="crawlH1">How is the crawl doing?</h1>
+        <p class="lead" data-i18n="crawlLead">URL coverage, successful pages, pagination progress, and failure reasons from the crawl database. Pending counts can rise as new links are discovered.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="update" class="primary" data-i18n="refreshAnalysis">Refresh analysis</button>
+        <p id="source-mode" aria-live="polite" data-i18n="loadingData">Loading data…</p>
+      </div>
+    </section>
     <div id="error" role="alert" hidden></div>
-    <div id="content" aria-live="polite"><p class="loading">در حال بارگذاری گزارش…</p></div>
+    <div id="content" aria-live="polite"><p class="loading" data-i18n="loadingReport">Loading report…</p></div>
+    <div id="class-panel"></div>
   </main>
-  <footer class="wrap footer">آمار تجمیعی فقط برای بازبینی پوشش خزش؛ متن پیام‌ها و اطلاعات کاربران در این صفحه منتشر نمی‌شود.</footer>
+  <footer class="wrap footer" data-i18n="crawlFooter">Aggregate crawl coverage only. User message text is not shown on this page.</footer>
 </body>
 </html>

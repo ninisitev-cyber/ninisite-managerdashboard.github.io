@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123246">
+  <meta name="description" content="Realtime keyword labels for messages, plus Excel export for crawled flagged content">
+  <title data-i18n-title="detectorTitle">Detector | Ninisite Watch</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./crawl-review.css">
+  <link rel="stylesheet" href="./control.css">
+  <link rel="stylesheet" href="./detector.css">
+  <script type="module" src="./assets/detector.js"></script>
+</head>
+<body class="ltr">
+  <a class="skip" href="#detector" data-i18n="detectorSkip">Skip to detector</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="./index.html" data-i18n="brand">Ninisite Watch</a>
+    <nav data-i18n-aria="navMain" aria-label="Main">
+      <a href="./index.html" data-i18n="navDashboard">Dashboard</a>
+      <a href="./control.html" data-i18n="navControl">Control</a>
+      <a aria-current="page" href="./detector.html" data-i18n="navDetector">Detector</a>
+      <a href="./classification.html">رده‌بندی محتوا</a>
+      <a href="./crawl-review.html" data-i18n="navCrawlReview">Crawl review</a>
+      <a href="./ninisite_all_in_one.html" data-i18n="navAnalysis">Analysis report</a>
+    </nav>
+    <div class="lang-switch" data-lang-switch data-i18n-aria="langSwitch" aria-label="Language"></div>
+  </div></header>
+
+  <main id="detector" class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow" data-i18n="detectorEyebrow">KEYWORD DETECTOR</p>
+        <h1 data-i18n="detectorH1">Label messages. Export crawled flags.</h1>
+        <p class="lead" data-i18n="detectorLead">Type a message to get live keyword labels. For crawled topic pages that were flagged, download an Excel workbook. Keyword hits are provisional review referrals, not legal findings.</p>
+      </div>
+      <div class="actions stack">
+        <p id="lexicon-meta" class="note" aria-live="polite" data-i18n="lexiconLoading">Loading lexicon…</p>
+      </div>
+    </section>
+
+    <section class="panel live-panel">
+      <h2 data-i18n="liveTitle">Realtime message labels</h2>
+      <p data-i18n="liveHelp">Write or paste a message. Labels appear as you type.</p>
+      <label class="sr-only" for="live-input" data-i18n="liveTitle">Message</label>
+      <textarea id="live-input" rows="7" data-i18n-placeholder="livePlaceholder" placeholder="Type a message to label…"></textarea>
+      <div class="scan-actions">
+        <button type="button" id="clear-live" class="secondary" data-i18n="clear">Clear</button>
+      </div>
+      <p id="live-status" class="note" aria-live="polite" data-i18n="ready">Ready</p>
+      <div id="live-tags" class="chip-row" aria-live="polite"></div>
+      <div id="hybrid-panel">
+        <h3 data-i18n="hybridTitle">Hybrid classification</h3>
+        <p data-i18n="hybridHelp">Keyword evidence and semantic API evidence stay separate. No keyword hit is not a safety clearance.</p>
+        <div class="scan-actions">
+          <button type="button" id="hybrid-semantic" class="secondary" data-i18n="semanticApi">Run semantic API</button>
+        </div>
+        <p id="hybrid-status" class="note" aria-live="polite"></p>
+        <div id="hybrid-result" dir="auto"></div>
+      </div>
+    </section>
+
+    <section class="panel scan-panel">
+      <h2 data-i18n="crawlLabelsTitle">Crawled content labels</h2>
+      <p data-i18n="crawlLabelsHelp">Scan stored topic pages with the same lexicon. When labels exist, download Excel.</p>
+      <div class="scan-actions">
+        <button type="button" id="scan3" class="secondary" data-i18n="scan3">Scan last 3 pages</button>
+        <button type="button" id="scan10" class="secondary" data-i18n="scan10">Scan last 10 pages</button>
+        <a id="download-xlsx" class="secondary link-btn" href="./data/keyword-flags.xlsx" download data-i18n="downloadExcel">Download Excel</a>
+        <button type="button" id="refresh-export" class="secondary" data-i18n="rebuildExcel">Rebuild Excel from latest scan</button>
+      </div>
+      <p id="scan-status" class="note" aria-live="polite" data-i18n="readyToScan">Ready to scan</p>
+      <div id="scan-summary" class="chip-row"></div>
+      <div id="excel-gate" class="excel-gate" hidden>
+        <p><strong data-i18n="excelReadyTitle">Labeled crawl results are ready.</strong> <span data-i18n="excelReadyHelp">Download the Excel workbook of flagged posts.</span></p>
+        <a id="download-xlsx-ready" class="primary link-btn" href="./data/keyword-flags.xlsx" download data-i18n="excelReadyBtn">Download Excel of labeled crawl</a>
+      </div>
+      <div class="table-wrap">
+        <table class="flag-table" id="scan-table" hidden>
+          <thead><tr>
+            <th data-i18n="thSeverity">Severity</th>
+            <th data-i18n="thCategory">Category</th>
+            <th data-i18n="thTerm">Term</th>
+            <th data-i18n="thTitle">Title</th>
+            <th data-i18n="thUrl">URL</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="error" role="alert" hidden></div>
+  </main>
+  <footer class="wrap footer" data-i18n="detectorFooter">Keyword labels are for human review only. No legal, medical, or identity determination is made.</footer>
+</body>
+</html>

@@ -1,3 +1,8 @@
+import { fetchClassStatus, statusPanel, type ClassStatus } from './classification-view.js';
+import {
+  bootI18n, categoryLabel, formatNumber, formatPercent, formatWhen, getLang, onLangChange, t, type Lang,
+} from './i18n.js';
+
 type Counts = Record<string, number>;
 type Item = { reason: string | null; count: number };
 type Crawl = {
@@ -27,116 +32,118 @@ const scan3 = document.querySelector<HTMLButtonElement>('#scan3')!;
 const scan10 = document.querySelector<HTMLButtonElement>('#scan10')!;
 const scanStatus = document.querySelector<HTMLElement>('#scan-status')!;
 
-const n = (x: number) => new Intl.NumberFormat('fa-IR').format(x);
-const pct = (x: number) => `${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(x)}٪`;
-const when = (s: string | null | undefined) => s ? new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(new Date(s)) : 'ثبت نشده';
 const clean = (s: string) => s.replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]!));
-const catFa: Record<string, string> = {
-  child_sexual_safety_review: 'ایمنی جنسی کودک',
-  adult_sexual_explicit: 'محتوای جنسی صریح بزرگسال',
-  sexual_violence_or_coercion: 'خشونت/اجبار جنسی',
-  threat_or_violence: 'تهدید یا خشونت',
-  self_harm_encouragement_or_instructions: 'تشویق/آموزش خودآزاری',
-  hate_or_identity_abuse: 'نفرت‌پراکنی',
-  targeted_harassment: 'آزار هدفمند',
-  potentially_dangerous_instructions: 'دستورالعمل خطرناک',
-  suspected_scam_or_deception_review: 'کلاهبرداری مشکوک',
-  commercial_promotion: 'تبلیغ تجاری',
-  medical_claim_needs_verification: 'ادعای پزشکی نیازمند بررسی',
-};
 
 let timer: number | undefined;
 let local = false;
+let latestStatus: Status | null = null;
+let classSnap: ClassStatus | null = null;
 
-function rows(items: Item[], empty: string) {
+bootI18n();
+
+function rows(items: Item[], empty: string, lang: Lang) {
   return items.length
-    ? `<ul class="list">${items.map(x => `<li><span>${clean(x.reason || 'دلیل ثبت نشده')}</span><strong>${n(x.count)}</strong></li>`).join('')}</ul>`
+    ? `<ul class="list">${items.map(x => `<li><span>${clean(x.reason || t('noReason', lang))}</span><strong>${formatNumber(x.count, lang)}</strong></li>`).join('')}</ul>`
     : `<p>${empty}</p>`;
 }
 
-function render(status: Status) {
+function render(status: Status, lang: Lang = getLang()) {
+  latestStatus = status;
   const d = status.crawl;
   const scan = status.scan;
   const remaining = (d.statuses.pending || 0) + (d.statuses.processing || 0);
   const stats = (scan.run?.statistics || {}) as Counts;
+  const flagCount = Number(stats.flags || scan.flags.length || 0);
+  const n = (x: number) => formatNumber(x, lang);
   content.innerHTML = `
   <section class="banner ${d.complete ? '' : 'warn'}">
-    <strong>${d.complete ? 'خزش ثبت‌شده کامل است.' : 'خزش هنوز کامل نشده است.'}</strong>
-    <p>${n(remaining)} نشانی در صف است. آخرین درخواست: ${when(d.run.lastRequestAt)}. ${d.run.requestRecentlyObserved ? 'کارگر خزش اخیراً فعال بوده است.' : 'در ۵ دقیقه اخیر درخواست تازه‌ای دیده نشد.'}</p>
-    <p class="note">تحلیل: ${when(d.analyzedAt)} · SQLite: ${when(d.databaseUpdatedAt)} · واژه‌نامه: ${clean(status.lexicon.version)}</p>
+    <strong>${d.complete ? t('crawlComplete', lang) : t('crawlIncomplete', lang)}</strong>
+    <p>${n(remaining)} ${t('urlsRemain', lang)} ${t('lastRequest', lang)}: ${formatWhen(d.run.lastRequestAt, lang)}. ${d.run.requestRecentlyObserved ? t('workerRecent', lang) : t('workerQuiet', lang)}</p>
+    <p class="note">${t('analyzed', lang)}: ${formatWhen(d.analyzedAt, lang)} · SQLite: ${formatWhen(d.databaseUpdatedAt, lang)} · ${t('lexicon', lang)}: ${clean(status.lexicon.version)}</p>
   </section>
-  <section class="grid metrics" aria-label="شاخص‌های کنترل">
-    <article class="card"><span class="label">صفحه‌های موفق</span><strong>${n(d.successfulPages)}</strong><small>ذخیره‌شده در پایگاه</small></article>
-    <article class="card"><span class="label">پوشش URL</span><strong>${pct(d.coveragePercent)}</strong><small>تکمیل‌شده ÷ درون محدوده</small></article>
-    <article class="card"><span class="label">تاپیک‌های ذخیره‌شده</span><strong>${n(d.topicPages || 0)}</strong><small>صفحهٔ موضوع گفتگو</small></article>
-    <article class="card"><span class="label">تبلیغ کنارگذاشته</span><strong>${n(d.adsSkipped || 0)}</strong><small>مسیر/میزبان آگهی</small></article>
+  <section class="grid metrics" aria-label="Control metrics">
+    <article class="card"><span class="label">${t('successfulPages', lang)}</span><strong>${n(d.successfulPages)}</strong><small>${t('storedInDb', lang)}</small></article>
+    <article class="card"><span class="label">${t('urlCoverage', lang)}</span><strong>${formatPercent(d.coveragePercent, lang)}</strong><small>${t('completedOverInScope', lang)}</small></article>
+    <article class="card"><span class="label">${t('topicPagesStored', lang)}</span><strong>${n(d.topicPages || 0)}</strong><small>${t('discussionTopicPages', lang)}</small></article>
+    <article class="card"><span class="label">${t('adsSkipped', lang)}</span><strong>${n(d.adsSkipped || 0)}</strong><small>${t('adRoutes', lang)}</small></article>
   </section>
   <div class="grid sections">
     <section class="panel">
-      <h2>وضعیت خزش</h2>
+      <h2>${t('crawlQueue', lang)}</h2>
       <ul class="list">
-        <li><span>تکمیل‌شده</span><strong>${n(d.statuses.completed || 0)}</strong></li>
-        <li><span>در انتظار</span><strong>${n(d.statuses.pending || 0)}</strong></li>
-        <li><span>در حال پردازش</span><strong>${n(d.statuses.processing || 0)}</strong></li>
-        <li><span>ناموفق</span><strong>${n(d.statuses.failed || 0)}</strong></li>
-        <li><span>کنارگذاشته</span><strong>${n(d.statuses.skipped || 0)}</strong></li>
+        <li><span>${t('completed', lang)}</span><strong>${n(d.statuses.completed || 0)}</strong></li>
+        <li><span>${t('pending', lang)}</span><strong>${n(d.statuses.pending || 0)}</strong></li>
+        <li><span>${t('processing', lang)}</span><strong>${n(d.statuses.processing || 0)}</strong></li>
+        <li><span>${t('failed', lang)}</span><strong>${n(d.statuses.failed || 0)}</strong></li>
+        <li><span>${t('skipped', lang)}</span><strong>${n(d.statuses.skipped || 0)}</strong></li>
       </ul>
-      <h3>خطاهای پرتکرار</h3>${rows(d.failures, 'خطایی ثبت نشده است.')}
+      <h3>${t('topFailures', lang)}</h3>${rows(d.failures, t('noFailures', lang), lang)}
     </section>
     <section class="panel">
-      <h2>آخرین اسکن کلیدواژه</h2>
+      <h2>${t('latestKeywordScan', lang)}</h2>
       ${scan.run ? `
-        <p>اجرا: <b>${clean(scan.run.id)}</b> · عمق صفحه: <b>${n(scan.run.page_depth)}</b></p>
-        <p>شروع: ${when(scan.run.started_at)} · پایان: ${when(scan.run.finished_at)}</p>
+        <p>${t('run', lang)}: <b>${clean(scan.run.id)}</b> · ${t('pageDepth', lang)}: <b>${n(scan.run.page_depth)}</b></p>
+        <p>${t('started', lang)}: ${formatWhen(scan.run.started_at, lang)} · ${t('finished', lang)}: ${formatWhen(scan.run.finished_at, lang)}</p>
         <div class="chip-row">
-          <span class="chip">پرچم‌ها: ${n(Number(stats.flags || scan.flags.length || 0))}</span>
-          <span class="chip">موضوع‌های علامت‌خورده: ${n(Number(stats.flagged_topics || 0))}</span>
-          <span class="chip">صفحهٔ اسکن‌شده: ${n(Number(stats.pages_scanned || 0))}</span>
+          <span class="chip">${t('flags', lang)}: ${n(flagCount)}</span>
+          <span class="chip">${t('flaggedTopics', lang)}: ${n(Number(stats.flagged_topics || 0))}</span>
+          <span class="chip">${t('pagesScanned', lang)}: ${n(Number(stats.pages_scanned || 0))}</span>
         </div>
-        <h3>بر اساس دسته</h3>
-        <ul class="list">${Object.entries(scan.by_category).map(([k, v]) => `<li><span>${clean(catFa[k] || k)}</span><strong>${n(v)}</strong></li>`).join('') || '<li><span>موردی نیست</span><strong>۰</strong></li>'}</ul>
-        <h3>بر اساس شدت</h3>
-        <ul class="list">${Object.entries(scan.by_severity).map(([k, v]) => `<li><span class="sev ${clean(k)}">${clean(k)}</span><strong>${n(v)}</strong></li>`).join('') || '<li><span>موردی نیست</span><strong>۰</strong></li>'}</ul>
-      ` : '<p>هنوز اسکنی اجرا نشده است. یکی از دکمه‌های ۳ یا ۱۰ صفحه را بزنید.</p>'}
+        ${flagCount > 0 ? `<p><a class="secondary link-btn" href="./detector.html">${t('downloadExcelDetector', lang)}</a></p>` : ''}
+        <h3>${t('byCategory', lang)}</h3>
+        <ul class="list">${Object.entries(scan.by_category).map(([k, v]) => `<li><span>${clean(categoryLabel(k, lang))}</span><strong>${n(v)}</strong></li>`).join('') || `<li><span>${t('none', lang)}</span><strong>0</strong></li>`}</ul>
+        <h3>${t('bySeverity', lang)}</h3>
+        <ul class="list">${Object.entries(scan.by_severity).map(([k, v]) => `<li><span class="sev ${clean(k)}">${clean(k)}</span><strong>${n(v)}</strong></li>`).join('') || `<li><span>${t('none', lang)}</span><strong>0</strong></li>`}</ul>
+      ` : `<p>${t('noScanYet', lang)}</p>`}
       <p class="note">${clean(status.lexicon.purpose)}</p>
     </section>
   </div>
   <section class="panel">
-    <h2>صف بازبینی پست‌های علامت‌خورده</h2>
-    <p>فقط عنوان، دسته، کلیدواژه و برش کوتاه نرمال‌شده نمایش داده می‌شود.</p>
+    <h2>${t('flaggedQueue', lang)}</h2>
+    <p>${t('flaggedQueueHelp', lang)}</p>
     ${scan.flags.length ? `
       <table class="flag-table">
-        <thead><tr><th>شدت</th><th>دسته / کلیدواژه</th><th>عنوان</th><th>صفحه</th><th>نشانی</th></tr></thead>
+        <thead><tr><th>${t('thSeverity', lang)}</th><th>${t('thCategoryTerm', lang)}</th><th>${t('thTitle', lang)}</th><th>${t('thPage', lang)}</th><th>${t('thUrl', lang)}</th></tr></thead>
         <tbody>${scan.flags.map(f => `
           <tr>
             <td><span class="sev ${clean(f.severity)}">${clean(f.severity)}</span></td>
-            <td><div>${clean(catFa[f.category] || f.category)}</div><small>${clean(f.term)}</small><div class="note">${clean(f.snippet || '')}</div></td>
-            <td>${clean(f.title || 'بدون عنوان')}</td>
+            <td><div>${clean(categoryLabel(f.category, lang))}</div><small>${clean(f.term)}</small><div class="note">${clean(f.snippet || '')}</div></td>
+            <td>${clean(f.title || t('untitled', lang))}</td>
             <td>${n(f.page_number)}</td>
             <td class="mono">${clean(f.url || '')}</td>
           </tr>`).join('')}
         </tbody>
-      </table>` : '<p>پرچمی برای نمایش وجود ندارد.</p>'}
-  </section>`;
+      </table>` : `<p>${t('noFlags', lang)}</p>`}
+  </section>${classSnap ? statusPanel(classSnap, lang) : ''}`;
+  mode.textContent = local ? t('connectedLocal', lang) : t('staticSnapshot', lang);
+}
+
+async function loadClassSnap() {
+  try { classSnap = await fetchClassStatus(); } catch { classSnap = null; }
 }
 
 async function load(refresh = false) {
+  const lang = getLang();
+  const classTask = loadClassSnap();
   refreshBtn.disabled = true;
-  refreshBtn.textContent = refresh ? 'در حال محاسبه…' : 'در حال بارگذاری…';
+  refreshBtn.textContent = refresh ? t('computing', lang) : t('loading', lang);
   error.hidden = true;
   try {
     let response: Response;
     if (refresh) {
       response = await fetch('./api/control/analysis/refresh', { method: 'POST', cache: 'no-store' });
-      if (!response.ok) throw new Error('تازه‌سازی تحلیل ممکن نشد.');
+      if (!response.ok) throw new Error(t('couldNotRefresh', lang));
       local = true;
       const payload = await response.json();
-      render({ crawl: payload.crawl, scan: payload.scan, lexicon: (await (await fetch('./api/control/status', { cache: 'no-store' })).json()).lexicon, autoAnalysisSeconds: 30 });
+      const status = await (await fetch('./api/control/status', { cache: 'no-store' })).json() as Status;
+      await classTask;
+      render({ ...status, crawl: payload.crawl, scan: payload.scan });
     } else {
       try {
         response = await fetch('./api/control/status', { cache: 'no-store' });
         if (!response.ok) throw new Error('Local API unavailable');
         local = true;
+        await classTask;
         render(await response.json() as Status);
       } catch (e) {
         response = await fetch('./data/crawl-review.json', { cache: 'no-store' });
@@ -144,28 +151,29 @@ async function load(refresh = false) {
         local = false;
         const crawl = await response.json() as Crawl;
         let scan: Scan = { run: null, flags: [], by_category: {}, by_severity: {} };
-        try { scan = await (await fetch('./data/bad-content-review.json', { cache: 'no-store' })).json(); } catch { /* optional snapshot */ }
-        render({ crawl, scan, lexicon: { version: 'snapshot', purpose: 'نسخهٔ منتشرشده', categories: {} }, autoAnalysisSeconds: 30 });
+        try { scan = await (await fetch('./data/bad-content-review.json', { cache: 'no-store' })).json(); } catch { /* optional */ }
+        await classTask;
+        render({ crawl, scan, lexicon: { version: 'snapshot', purpose: t('publishedSnapshot', lang), categories: {} }, autoAnalysisSeconds: 30 });
       }
     }
-    mode.textContent = local ? 'متصل به SQLite و خزش محلی · تحلیل خودکار فعال‌شدنی است' : 'نسخهٔ ایستا · اسکن زنده فقط روی سرور محلی';
   } catch (e) {
     error.hidden = false;
-    error.textContent = e instanceof Error ? e.message : 'بارگذاری مرکز کنترل ممکن نشد.';
+    error.textContent = e instanceof Error ? e.message : t('couldNotLoadControl', lang);
   } finally {
     refreshBtn.disabled = false;
-    refreshBtn.textContent = 'تازه‌سازی تحلیل';
+    refreshBtn.textContent = t('refreshAnalysis', getLang());
   }
 }
 
 async function runScan(pages: 3 | 10) {
+  const lang = getLang();
   if (!local) {
     error.hidden = false;
-    error.textContent = 'اسکن زنده فقط با سرور محلی (npm run review) ممکن است.';
+    error.textContent = t('liveScanNeedsServer', lang);
     return;
   }
   scan3.disabled = scan10.disabled = true;
-  scanStatus.textContent = `در حال اسکن عمق ${pages} صفحه…`;
+  scanStatus.textContent = `${t('scanning', lang)} ${pages}…`;
   error.hidden = true;
   try {
     const response = await fetch('./api/control/scan', {
@@ -175,15 +183,16 @@ async function runScan(pages: 3 | 10) {
       cache: 'no-store',
     });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.error || 'اسکن ناموفق بود');
+    if (!response.ok) throw new Error(payload.error || t('scanFailedShort', lang));
     const status = await (await fetch('./api/control/status', { cache: 'no-store' })).json() as Status;
+    await loadClassSnap();
     render(status);
     const flags = status.scan.run?.statistics?.flags ?? status.scan.flags.length;
-    scanStatus.textContent = `اسکن عمق ${pages} تمام شد · ${n(Number(flags))} پرچم`;
+    scanStatus.textContent = `${t('scanning', lang)} ${pages} ${t('depthDone', lang)} · ${formatNumber(Number(flags), lang)} ${t('flags', lang)}` + (Number(flags) > 0 ? ` · ${t('excelOnDetector', lang)}` : '');
   } catch (e) {
     error.hidden = false;
-    error.textContent = e instanceof Error ? e.message : 'اسکن ممکن نشد.';
-    scanStatus.textContent = 'اسکن ناموفق';
+    error.textContent = e instanceof Error ? e.message : t('scanFailedShort', lang);
+    scanStatus.textContent = t('scanFailedShort', lang);
   } finally {
     scan3.disabled = scan10.disabled = false;
   }
@@ -199,6 +208,10 @@ refreshBtn.addEventListener('click', () => { void load(true).then(setupAuto); })
 autoBox.addEventListener('change', setupAuto);
 scan3.addEventListener('click', () => void runScan(3));
 scan10.addEventListener('click', () => void runScan(10));
+onLangChange((lang) => {
+  if (latestStatus) render(latestStatus, lang);
+  refreshBtn.textContent = t('refreshAnalysis', lang);
+});
 void load().then(setupAuto);
 
 export {};

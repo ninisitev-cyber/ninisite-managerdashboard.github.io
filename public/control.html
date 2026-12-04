@@ -1,54 +1,59 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123246">
-  <meta name="description" content="مرکز کنترل خزش، تحلیل خودکار و بازبینی سریع محتوای پرریسک">
-  <title>مرکز کنترل | دیدبان نی‌نی‌سایت</title>
+  <meta name="description" content="Crawl control center with automatic analysis and keyword pre-screen">
+  <title data-i18n-title="controlTitle">Control | Ninisite Watch</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./crawl-review.css">
   <link rel="stylesheet" href="./control.css">
+  <link rel="stylesheet" href="./detector.css">
   <script type="module" src="./assets/control.js"></script>
 </head>
-<body>
-  <a class="skip" href="#control">رفتن به مرکز کنترل</a>
+<body class="ltr">
+  <a class="skip" href="#control" data-i18n="controlSkip">Skip to control center</a>
   <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="./index.html">دیدبان نی‌نی‌سایت</a>
-    <nav aria-label="ناوبری اصلی">
-      <a href="./index.html">داشبورد</a>
-      <a aria-current="page" href="./control.html">مرکز کنترل</a>
-      <a href="./crawl-review.html">بازبینی خزش</a>
-      <a href="./ninisite_all_in_one.html">گزارش تحلیلی</a>
+    <a class="brand" href="./index.html" data-i18n="brand">Ninisite Watch</a>
+    <nav data-i18n-aria="navMain" aria-label="Main">
+      <a href="./index.html" data-i18n="navDashboard">Dashboard</a>
+      <a aria-current="page" href="./control.html" data-i18n="navControl">Control</a>
+      <a href="./detector.html" data-i18n="navDetector">Detector</a>
+      <a href="./classification.html">رده‌بندی محتوا</a>
+      <a href="./crawl-review.html" data-i18n="navCrawlReview">Crawl review</a>
+      <a href="./ninisite_all_in_one.html" data-i18n="navAnalysis">Analysis report</a>
     </nav>
+    <div class="lang-switch" data-lang-switch data-i18n-aria="langSwitch" aria-label="Language"></div>
   </div></header>
   <main id="control" class="wrap">
     <section class="hero">
       <div>
-        <p class="eyebrow">CONTROL CENTER / مرکز کنترل</p>
-        <h1>خزش، تحلیل خودکار و بازبینی سریع محتوا</h1>
-        <p class="lead">این صفحه به پایگاه خزش وصل می‌شود، تحلیل را خودکار تازه می‌کند، و با پایگاه کلیدواژه‌های محتوای پرریسک پست‌های مشکوک را برای بازبینی انسانی پیدا می‌کند. نتیجهٔ کلیدواژه حکم قانونی نیست.</p>
+        <p class="eyebrow" data-i18n="controlEyebrow">CONTROL CENTER</p>
+        <h1 data-i18n="controlH1">Crawl status, auto-analysis, keyword review</h1>
+        <p class="lead" data-i18n="controlLead">Connected to the crawl database for live coverage stats and keyword pre-screen of stored topic pages. Keyword hits are provisional referrals for human review, not legal findings.</p>
       </div>
       <div class="actions stack">
-        <button type="button" id="refresh" class="primary">تازه‌سازی تحلیل</button>
-        <label class="auto"><input type="checkbox" id="auto" checked> تحلیل خودکار هر ۳۰ ثانیه</label>
-        <p id="source-mode" aria-live="polite">در حال اتصال…</p>
+        <button type="button" id="refresh" class="primary" data-i18n="refreshAnalysis">Refresh analysis</button>
+        <label class="auto"><input type="checkbox" id="auto" checked> <span data-i18n="autoRefresh">Auto-refresh every 30 seconds</span></label>
+        <p id="source-mode" aria-live="polite" data-i18n="connecting">Connecting…</p>
       </div>
     </section>
 
     <section class="panel scan-panel">
-      <h2>بازبینی سریع پست‌های پرریسک</h2>
-      <p>فقط صفحه‌های تاپیک ذخیره‌شده در SQLite را با واژه‌نامهٔ محلی می‌سنجد. تبلیغات خزش نمی‌شوند. دو عمق بازبینی:</p>
+      <h2 data-i18n="quickReviewTitle">Quick keyword review of crawled posts</h2>
+      <p data-i18n="quickReviewHelp">Scans stored topic pages only. Ads are not crawled. Choose review depth:</p>
       <div class="scan-actions">
-        <button type="button" id="scan3" class="secondary">بازبینی ۳ صفحهٔ آخر هر تاپیک</button>
-        <button type="button" id="scan10" class="secondary">بازبینی ۱۰ صفحهٔ آخر هر تاپیک</button>
+        <button type="button" id="scan3" class="secondary" data-i18n="review3">Review last 3 pages / topic</button>
+        <button type="button" id="scan10" class="secondary" data-i18n="review10">Review last 10 pages / topic</button>
+        <a class="secondary link-btn" href="./detector.html" data-i18n="openDetectorExcel">Open detector + Excel</a>
       </div>
-      <p id="scan-status" class="note" aria-live="polite">آماده برای اسکن</p>
+      <p id="scan-status" class="note" aria-live="polite" data-i18n="readyToScan">Ready to scan</p>
     </section>
 
     <div id="error" role="alert" hidden></div>
-    <div id="content" aria-live="polite"><p class="loading">در حال بارگذاری مرکز کنترل…</p></div>
+    <div id="content" aria-live="polite"><p class="loading" data-i18n="loadingControl">Loading control center…</p></div>
   </main>
-  <footer class="wrap footer">تحلیل تجمیعی و پرچم کلیدواژه‌ای برای بازبینی داخلی؛ متن کامل کاربران در رابط عمومی منتشر نمی‌شود و تشخیص حقوقی انجام نمی‌شود.</footer>
+  <footer class="wrap footer" data-i18n="controlFooter">Aggregate crawl stats and keyword flags for internal review. Full user posts are not published here.</footer>
 </body>
 </html>

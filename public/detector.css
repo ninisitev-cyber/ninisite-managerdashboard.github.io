@@ -1,0 +1,52 @@
+body.ltr{direction:ltr;text-align:left}
+body.rtl{direction:rtl;text-align:right}
+body.ltr .flag-table th,body.ltr .flag-table td{text-align:left}
+body.rtl .flag-table th,body.rtl .flag-table td{text-align:right}
+body.ltr .card strong{text-align:left}
+body.rtl .card strong{text-align:right}
+.header-inner{flex-wrap:wrap}
+.lang-switch{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-inline-start:auto;background:#1b4458;border-radius:999px;padding:4px;
+}
+.lang-switch .lang-label{display:none;color:#c9dde6;font-size:.78rem;padding:0 6px}
+.lang-switch button{
+  border:0;background:transparent;color:#d7e8ef;font:inherit;font-weight:700;
+  font-size:.82rem;border-radius:999px;padding:6px 11px;cursor:pointer;min-width:42px;
+}
+.lang-switch button:hover{background:#255064}
+.lang-switch button.active{background:#08766f;color:#fff}
+@media(min-width:900px){.lang-switch .lang-label{display:inline}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.live-panel textarea{
+  width:100%;
+  margin-top:12px;
+  border:1px solid #c5d6de;
+  border-radius:12px;
+  padding:14px 16px;
+  font:inherit;
+  line-height:1.8;
+  resize:vertical;
+  background:#fbfdfe;
+  color:#123246;
+  min-height:140px;
+}
+.live-panel textarea:focus{outline:3px solid #f0b44f;outline-offset:2px;border-color:#08766f}
+#hybrid-panel{margin-top:18px;padding-top:12px;border-top:1px solid #d5e4ea}
+#hybrid-result p{margin:8px 0}
+.record{border:1px solid #d9e6e8;border-radius:12px;padding:12px;margin:10px 0}
+.record p{white-space:pre-wrap}
+.label-chip b{font-weight:700}
+.excel-gate{
+  margin-top:14px;
+  padding:16px 18px;
+  border-radius:12px;
+  border:1px solid #b7e0da;
+  background:#eefaf8;
+}
+.excel-gate p{margin:0 0 12px;color:#24545a}
+.excel-gate .link-btn{width:auto;display:inline-flex}
+.link-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.table-wrap{overflow:auto;margin-top:12px}
+.table-wrap .flag-table{min-width:640px}
+@media(max-width:900px){.link-btn{width:100%}.excel-gate .link-btn{width:100%}}
