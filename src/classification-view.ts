@@ -5,6 +5,8 @@ export type ClassStatus = {
   semantic_pending: number; semantic_failed: number; semantic_available: number;
   api_requests: number; input_tokens: number; output_tokens: number;
   api_accounted_usd: number; api_budget_usd: number;
+  measured_usd?: number; reserved_unknown_usd?: number;
+  legacy_labeling_accounted_usd?: number; legacy_labeling_budget_usd?: number;
   daily_accounted_usd: number; daily_budget_usd: number; daily_remaining_usd: number;
   api_available: boolean; classification_mode: string; decision_policy: string; review_queue: number;
   taxonomy: { topics: string[]; safety: string[]; contexts: string[]; priorities: string[]; policy_assessments: string[]; review_statuses: string[] };
@@ -39,6 +41,7 @@ export function statusPanel(s: ClassStatus, lang: Lang = getLang()): string {
     [t('apiRequests', lang), n(s.api_requests)],
     [t('tokenUse', lang), `${n(s.input_tokens)} / ${n(s.output_tokens)}`],
     [t('estimatedCost', lang), `${money(s.api_accounted_usd)} / $${s.api_budget_usd}`],
+    [t('legacyLabeling', lang), typeof s.legacy_labeling_accounted_usd === 'number' ? `${money(s.legacy_labeling_accounted_usd)} / $5` : '—'],
     [t('dailyBudgetLeft', lang), money(s.daily_remaining_usd)],
     [t('reviewQueue', lang), n(s.review_queue)],
   ];

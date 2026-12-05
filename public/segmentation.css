@@ -1,0 +1,20 @@
+.seg-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.seg-table th,.seg-table td{text-align:right;padding:8px 10px;border-bottom:1px solid #e1ecec;vertical-align:top}
+.seg-table th{color:#476371;font-weight:700}
+.status{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.8rem;background:#eef3f4;color:#35515c}
+.status.met{background:#e5f6ef;color:#0b6b45}
+.status.missed{background:#fdecea;color:#9d2c27}
+.status.not_evaluated,.status.unscored,.status.not_run{background:#fff4df;color:#8a5a10}
+.limit-list{margin:0;padding-right:18px;color:#3e5964}
+.bars{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:180px 1fr 48px;gap:8px;align-items:center}
+.bar-row i{display:block;height:8px;border-radius:99px;background:#08766f}
+.track{background:#e7eef0;border-radius:99px;overflow:hidden}
+.gate-chart{display:grid;gap:10px;margin:12px 0 18px}
+.gate-row{display:grid;grid-template-columns:minmax(140px,180px) 1fr auto;gap:8px;align-items:center}
+.gate-track{position:relative;height:12px;background:#e7eef0;border-radius:99px}
+.gate-track i{display:block;height:100%;border-radius:99px;background:#08766f}
+.gate-track i.missed{background:#9d2c27}
+.gate-track i.open{background:#c4a15a}
+.gate-track b{position:absolute;top:-3px;width:2px;height:18px;background:#1d3340}
+.gate-row em{font-style:normal;color:#35515c;min-width:7.5rem;text-align:left}

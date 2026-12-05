@@ -10,6 +10,7 @@ const dict = {
   navDetector: { en: 'Detector', fa: 'آشکارساز' },
   navCrawlReview: { en: 'Crawl review', fa: 'بازبینی خزش' },
   navAnalysis: { en: 'Analysis report', fa: 'گزارش تحلیلی' },
+  navSegmentation: { en: 'Audience segments', fa: 'بخش‌بندی مخاطب' },
   langEn: { en: 'EN', fa: 'EN' },
   langFa: { en: 'FA', fa: 'فا' },
   langSwitch: { en: 'Language', fa: 'زبان' },
@@ -169,7 +170,7 @@ const dict = {
   remaining: { en: 'Remaining', fa: 'نشانی‌های باقی‌مانده' },
   pendingProcessing: { en: 'Pending + processing', fa: 'در انتظار + پردازش' },
   urlStatus: { en: 'URL status', fa: 'وضعیت نشانی‌ها' },
-  statusTotalsMatch: { en: 'Status totals match in-scope URLs.', fa: 'مجموع وضعیت‌ها برابر با نشانی‌های درون محدوده است.' },
+  statusTotalsMatch: { en: 'In-scope excludes skipped URLs. Bars use every queue status as the total.', fa: 'درون محدوده، نشانی‌های کنارگذاشته را شامل نمی‌شود. نوارها بر اساس همهٔ وضعیت‌های صف هستند.' },
   paginationProgress: { en: 'Pagination progress', fa: 'پیشرفت صفحه‌بندی' },
   paginationHelp: { en: 'Sequences are checked up to the configured page cap or natural end.', fa: 'دنباله‌های صفحه‌بندی تا سقف تنظیم‌شده یا انتهای شناسایی‌شده بررسی می‌شوند.' },
   of: { en: 'of', fa: 'از' },
@@ -218,6 +219,7 @@ const dict = {
   apiRequests: { en: 'API requests', fa: 'درخواست API' },
   tokenUse: { en: 'Tokens in / out', fa: 'توکن ورودی / خروجی' },
   estimatedCost: { en: 'Estimated API cost', fa: 'هزینهٔ برآوردی API' },
+  legacyLabeling: { en: 'Legacy labeling ledger', fa: 'دفتر برچسب‌گذاری قبلی' },
   dailyBudgetLeft: { en: 'Daily budget left', fa: 'بودجهٔ روزانهٔ باقی‌مانده' },
   reviewQueue: { en: 'Human review queue', fa: 'صف بازبینی انسانی' },
   decisionPolicy: { en: 'Decision policy', fa: 'سیاست تصمیم' },
@@ -261,6 +263,7 @@ const categories = {
   commercial_promotion: { en: 'Commercial promotion', fa: 'تبلیغ تجاری' },
   medical_claim_needs_verification: { en: 'Medical claim needs verification', fa: 'ادعای پزشکی نیازمند بررسی' },
   persian_profanity: { en: 'Persian profanity / insults', fa: 'ناسزا و فحش فارسی' },
+  english_profanity: { en: 'English profanity', fa: 'ناسزا و فحش انگلیسی' },
 } as const;
 
 type Listener = (lang: Lang) => void;

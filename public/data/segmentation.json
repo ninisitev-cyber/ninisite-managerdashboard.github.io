@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-05T09:14:40.263486+00:00",
+  "taxonomyVersion": "v0.1",
+  "keywordsStatus": "unverified_seed",
+  "limitations": [
+    "No advertising delivery or user-profile activation is part of this run.",
+    "User identifiers were not extracted. Audience segments stay deferred.",
+    "Embeddings are local TF-IDF character n-grams plus SVD fit on the discovery split, not a neural multilingual model.",
+    "Taxonomy keywords are unverified seeds.",
+    "captured_at is crawler fetch time when the source is the SQLite crawl, not a verified publish time.",
+    "Silhouette and cluster counts are internal diagnostics, not business success.",
+    "Accuracy gates were not evaluated because human gold labels are missing or unmatched.",
+    "Unreviewed cluster labels are not copied onto members.",
+    "Token cost is a local ceiling of the configured USD-per-million rates times measured tokens. It is not a Metis invoice.",
+    "LLM labels were schema-checked against the taxonomy. They are not human gold and were not used as accuracy."
+  ],
+  "categories": [
+    {
+      "id": "health",
+      "nameFa": "سلامت",
+      "parentId": null,
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "موضوع‌های سلامت. فقط بافت محتوا؛ ویژگی فردی ساخته نمی‌شود."
+    },
+    {
+      "id": "health.general",
+      "nameFa": "سلامت عمومی",
+      "parentId": "health",
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "گفت‌وگو درباره پزشک، درمان، دارو یا نشانه‌های جسمی، بدون نسبت دادن وضعیت سلامتی به کاربر."
+    },
+    {
+      "id": "personal_care",
+      "nameFa": "بهداشت فردی",
+      "parentId": null,
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "محصولات و عادت‌های مراقبت شخصی."
+    },
+    {
+      "id": "personal_care.hair_care",
+      "nameFa": "مراقبت از مو",
+      "parentId": "personal_care",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "گفت‌وگو درباره شامپو، ریزش مو، رنگ و حالت‌دهنده."
+    },
+    {
+      "id": "personal_care.hygiene",
+      "nameFa": "بهداشت",
+      "parentId": "personal_care",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "صابون، مسواک، خمیردندان و محصولات بهداشتی روزمره."
+    },
+    {
+      "id": "food",
+      "nameFa": "خوراکی",
+      "parentId": null,
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "غذا، نوشیدنی و خرید خوراکی."
+    },
+    {
+      "id": "food.restaurants",
+      "nameFa": "رستوران",
+      "parentId": "food",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "رستوران، کافه و سفارش غذا."
+    },
+    {
+      "id": "food.dairy",
+      "nameFa": "لبنیات",
+      "parentId": "food",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "شیر، ماست، پنیر و سایر لبنیات."
+    },
+    {
+      "id": "finance",
+      "nameFa": "مسائل مالی",
+      "parentId": null,
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "موضوع‌های مالی. فقط بافت محتوا؛ وضعیت مالی فرد استنتاج نمی‌شود."
+    },
+    {
+      "id": "finance.general",
+      "nameFa": "امور مالی عمومی",
+      "parentId": "finance",
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "وام، قسط، بیمه و حساب، فقط به‌عنوان موضوع گفت‌وگو."
+    },
+    {
+      "id": "education",
+      "nameFa": "آموزش",
+      "parentId": null,
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "مدرسه، پیش‌دبستانی و یادگیری کودکان."
+    },
+    {
+      "id": "education.preschool",
+      "nameFa": "پیش‌دبستانی",
+      "parentId": "education",
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "گفت‌وگو درباره ثبت‌نام، برنامه‌ها و مراکز پیش‌دبستانی."
+    },
+    {
+      "id": "education.school",
+      "nameFa": "مدرسه",
+      "parentId": "education",
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "مدرسه، معلم، تکلیف و کلاس."
+    },
+    {
+      "id": "transport",
+      "nameFa": "حمل‌ونقل",
+      "parentId": null,
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "رفت‌وآمد و وسیله نقلیه."
+    },
+    {
+      "id": "transport.general",
+      "nameFa": "حمل‌ونقل عمومی",
+      "parentId": "transport",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "مترو، اتوبوس، تاکسی و خودرو."
+    },
+    {
+      "id": "home_appliances",
+      "nameFa": "لوازم خانگی",
+      "parentId": null,
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "وسایل برقی و تجهیز خانه."
+    },
+    {
+      "id": "home_appliances.general",
+      "nameFa": "لوازم خانگی",
+      "parentId": "home_appliances",
+      "activationPolicy": "eligible_if_permitted",
+      "descriptionFa": "یخچال، لباسشویی، ظرفشویی و جاروبرقی."
+    },
+    {
+      "id": "family",
+      "nameFa": "خانواده",
+      "parentId": null,
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "گفت‌وگوی خانوادگی. پیش‌فرض فقط بافت است و والد بودن هدف‌گیری نمی‌شود."
+    },
+    {
+      "id": "family.parenting",
+      "nameFa": "فرزندپروری",
+      "parentId": "family",
+      "activationPolicy": "contextual_only",
+      "descriptionFa": "نگهداری و تربیت کودک به‌عنوان موضوع بحث، نه ویژگی فردی."
+    }
+  ],
+  "audit": {
+    "status": "ok",
+    "maxPageId": 17233,
+    "topicUrls": 121795,
+    "fetchedAtFirst": "2026-11-27T12:38:23.609347+00:00",
+    "fetchedAtLast": "2026-12-05T09:14:39.761111+00:00",
+    "capturedAtMeaning": "crawl_fetch_time",
+    "userIdentifiersExtracted": false,
+    "blocker": null,
+    "note": "topicUrls counts discovered topic URLs, including URLs that have no saved page. maxPageId is the highest page id. Fetch timestamps here are the first and last page ids, not the corpus minimum and maximum.",
+    "recordsLoaded": 5252,
+    "uniqueTexts": 4801,
+    "duplicateRate": 0.0859
+  },
+  "run": {
+    "runId": "live-20261205T090051Z-f1b26e3063",
+    "dryRun": false,
+    "liveApiCalls": 4,
+    "costUsd": 0.021994,
+    "evaluationComplete": false,
+    "evaluationReason": "Human gold labels are not available. LLM output was not treated as ground truth.",
+    "records": 5252,
+    "uniqueTexts": 4801,
+    "capturedAtMin": "2026-11-18T05:18:32.837378+00:00",
+    "capturedAtMax": "2026-11-18T11:02:07.681845+00:00",
+    "threads": 236,
+    "contentTypeCounts": {
+      "topic": 236,
+      "comment": 5016
+    },
+    "keywordCounts": {
+      "health.general": 56,
+      "personal_care.hair_care": 8,
+      "home_appliances.general": 8,
+      "personal_care.hygiene": 7,
+      "education.school": 68,
+      "education.preschool": 3,
+      "food.dairy": 7,
+      "family.parenting": 5,
+      "transport.general": 6,
+      "finance.general": 3,
+      "food.restaurants": 3
+    },
+    "clusters": [
+      {
+        "algorithm": "hdbscan",
+        "clusters": 5,
+        "noiseRate": 0.7218
+      },
+      {
+        "algorithm": "minibatch_kmeans",
+        "clusters": 100,
+        "noiseRate": 0.0099
+      }
+    ],
+    "gates": [
+      {
+        "id": "precision",
+        "target": 0.85,
+        "observed": null,
+        "status": "not_evaluated"
+      },
+      {
+        "id": "macro_f1",
+        "target": 0.7,
+        "observed": null,
+        "status": "not_evaluated"
+      },
+      {
+        "id": "priority_precision",
+        "target": 0.8,
+        "observed": null,
+        "status": "not_evaluated"
+      },
+      {
+        "id": "coverage",
+        "target": 0.7,
+        "observed": null,
+        "status": "not_evaluated"
+      },
+      {
+        "id": "hybrid_near_direct",
+        "target": 0.03,
+        "observed": null,
+        "status": "not_evaluated"
+      },
+      {
+        "id": "label_cost_reduction",
+        "target": 0.5,
+        "observed": null,
+        "status": "not_evaluated"
+      }
+    ],
+    "methods": [
+      {
+        "id": "keyword",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "direct_llm",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "hdbscan",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "kmeans",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "hybrid_hdbscan",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "hybrid_kmeans",
+        "status": "unscored",
+        "detail": "No gold rows for this split."
+      },
+      {
+        "id": "semantic_fallback",
+        "status": "not_run",
+        "detail": "Semantic fallback was not called. Keyword residuals stay labeled keyword."
+      }
+    ],
+    "userAggregation": "deferred",
+    "embeddingModel": "local-tfidf-svd-v1+c635b2b3080f",
+    "labelingModel": "deepseek-flash",
+    "reportedModels": [
+      "deepseek-flash"
+    ],
+    "servedModels": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ],
+    "modelMatched": true,
+    "promptTokens": 7977,
+    "completionTokens": 1171,
+    "requireReviewClear": true,
+    "clusterReviews": {
+      "approved": 0,
+      "corrected": 0,
+      "rejected": 0
+    },
+    "semanticFallback": {
+      "status": "not_run",
+      "limit": 0,
+      "candidates": 0,
+      "called": 0
+    },
+    "referenceGates": {
+      "basis": "Model reference on a keyword-enriched subset of the frozen run. Not human gold. Gates are not a pilot pass.",
+      "referenceModel": "deepseek-v4-pro",
+      "directModel": "deepseek-flash",
+      "reportedModels": [
+        "deepseek-v4-pro",
+        "deepseek-flash"
+      ],
+      "selectedMethod": "hybrid_kmeans",
+      "referenceComplete": true,
+      "testN": 81,
+      "devN": 37,
+      "calls": 39,
+      "promptTokens": 68828,
+      "completionTokens": 9236,
+      "measuredUsd": 0.105772,
+      "gates": [
+        {
+          "id": "precision",
+          "target": 0.85,
+          "observed": 0.0,
+          "status": "reference_missed"
+        },
+        {
+          "id": "macro_f1",
+          "target": 0.7,
+          "observed": 0.0,
+          "status": "reference_missed"
+        },
+        {
+          "id": "priority_precision",
+          "target": 0.8,
+          "observed": 0.0,
+          "status": "reference_missed"
+        },
+        {
+          "id": "coverage",
+          "target": 0.7,
+          "observed": 0.0,
+          "status": "reference_missed"
+        },
+        {
+          "id": "hybrid_near_direct",
+          "target": 0.03,
+          "observed": 0.6132,
+          "status": "reference_missed"
+        },
+        {
+          "id": "label_cost_reduction",
+          "target": 0.5,
+          "observed": 1.0,
+          "status": "reference_met"
+        }
+      ],
+      "methods": [
+        {
+          "id": "keyword",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.6471,
+          "recall": 0.6667,
+          "macroF1": 0.4621,
+          "exactMatch": 0.7654,
+          "coverage": 0.4074
+        },
+        {
+          "id": "hdbscan",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macroF1": 0.0,
+          "exactMatch": 0.6543,
+          "coverage": 0.0
+        },
+        {
+          "id": "kmeans",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macroF1": 0.0,
+          "exactMatch": 0.6543,
+          "coverage": 0.0
+        },
+        {
+          "id": "hybrid_hdbscan",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macroF1": 0.0,
+          "exactMatch": 0.6543,
+          "coverage": 0.0
+        },
+        {
+          "id": "hybrid_kmeans",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.0,
+          "recall": 0.0,
+          "macroF1": 0.0,
+          "exactMatch": 0.6543,
+          "coverage": 0.0
+        },
+        {
+          "id": "direct_llm",
+          "status": "scored",
+          "n": 81,
+          "precision": 0.8077,
+          "recall": 0.6364,
+          "macroF1": 0.6132,
+          "exactMatch": 0.8025,
+          "coverage": 0.2716
+        }
+      ]
+    }
+  }
+}

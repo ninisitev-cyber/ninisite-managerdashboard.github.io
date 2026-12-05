@@ -10,11 +10,11 @@
 <body>
 <header class="top"><div class="wrap top-inner">
   <a class="brand" href="./index.html">دیدبان نی‌نی‌سایت</a>
-  <nav aria-label="ناوبری اصلی"><a href="./index.html">داشبورد</a><a href="./control.html">کنترل خزش</a><a href="./detector.html">واژه‌یاب</a><a aria-current="page" href="./classification.html">رده‌بندی محتوا</a><a href="./crawl-review.html">گزارش خزش</a></nav>
+  <nav aria-label="ناوبری اصلی"><a href="./index.html">داشبورد</a><a href="./control.html">کنترل خزش</a><a href="./detector.html">واژه‌یاب</a><a aria-current="page" href="./classification.html">رده‌بندی محتوا</a><a href="./segmentation.html">بخش‌بندی مخاطب</a><a href="./crawl-review.html">گزارش خزش</a></nav>
 </div></header>
 <main class="wrap">
   <section class="hero"><div><p class="eyebrow">نسخهٔ نمایشی عملیاتی · Phase 1 MVP</p><h1>رده‌بندی محتوای فارسی</h1>
-    <p>واژه‌یابی صرفی، برچسب‌های چندگانه، بررسی معنایی اختیاری و تأیید انسانی در یک محیط. اشاره به موضوع حساس به‌تنهایی به معنی تخلف نیست.</p></div>
+    <p>واژه‌یابی صرفی فارسی و واژگان انگلیسی، برچسب‌های چندگانه، بررسی معنایی اختیاری و تأیید انسانی در یک محیط. اشاره به موضوع حساس به‌تنهایی به معنی تخلف نیست.</p></div>
     <div class="statbox"><span id="stats">در حال بارگذاری…</span><small>برچسب‌ها برای بازبینی‌اند؛ تصمیم نهایی با انسان است.</small></div></section>
   <div id="notice" role="status" aria-live="polite"></div>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۱ · متن جدید</p><h2>تحلیل زنده</h2></div><span class="pill">اطلاعات شخصی پیش از API حذف می‌شود</span></div>
@@ -25,7 +25,7 @@
   </section>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۲ · دادهٔ خزش</p><h2>پردازش آزمایشیِ قابل ادامه</h2></div></div>
     <p class="hint">از صفحه‌های تاپیک ذخیره‌شده در SQLite نمونه‌برداری می‌شود. این کار خزش تازه آغاز نمی‌کند. پیش‌فرض: ده صفحه، بدون هزینهٔ API.</p>
-    <div class="actions"><label for="batch-limit">تعداد صفحه</label><input id="batch-limit" type="number" min="1" max="2000" value="10"><button id="batch" type="button">پردازش و ذخیره</button></div>
+    <div class="actions"><label for="batch-limit">تعداد صفحه</label><input id="batch-limit" type="number" min="1" max="2000" value="10"><label><input id="batch-retry" type="checkbox"> تلاش دوباره برای صفحه‌های ناموفق</label><button id="batch" type="button">پردازش و ذخیره</button></div>
     <p id="batch-status" class="hint"></p>
   </section>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۳ · بازبینی انسانی</p><h2>پیام‌های رده‌بندی‌شده</h2></div>

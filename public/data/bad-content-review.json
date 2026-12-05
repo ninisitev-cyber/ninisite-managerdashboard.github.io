@@ -1,0 +1,245 @@
+{
+  "scan": {
+    "run_id": "20261127T144212Z-70aa1a52",
+    "started_at": "2026-11-27T14:42:12.020110+00:00",
+    "finished_at": "2026-11-27T14:42:45.946916+00:00",
+    "pages_scanned": 10163,
+    "topics_scanned": 3736,
+    "flags": 14,
+    "flagged_topics": 7,
+    "by_category": {
+      "threat_or_violence": 8,
+      "sexual_violence_or_coercion": 4,
+      "adult_sexual_explicit": 2
+    },
+    "by_severity": {
+      "high": 12,
+      "medium": 2
+    },
+    "page_depth": 3,
+    "lexicon_version": "1.0.0",
+    "purpose": "Local fast keyword pre-screen for human review. Hits are provisional referrals, not legal findings, diagnoses, or proof of wrongdoing. Clinical pregnancy/breastfeeding/puberty education and abuse-reporting language alone must not be treated as erotic or illegal.",
+    "source_database": "D:\\git\\crawller\\data\\crawler_database.sqlite",
+    "results_database": "D:\\git\\crawller\\data\\content_moderation.sqlite"
+  },
+  "run": {
+    "id": "20261127T144212Z-70aa1a52",
+    "started_at": "2026-11-27T14:42:12.020110+00:00",
+    "finished_at": "2026-11-27T14:42:45.946916+00:00",
+    "page_depth": 3,
+    "lexicon_version": "1.0.0",
+    "statistics": {
+      "pages_scanned": 10163,
+      "topics_scanned": 3736,
+      "flags": 14,
+      "flagged_topics": 7,
+      "by_category": {
+        "threat_or_violence": 8,
+        "sexual_violence_or_coercion": 4,
+        "adult_sexual_explicit": 2
+      },
+      "by_severity": {
+        "high": 12,
+        "medium": 2
+      },
+      "page_depth": 3,
+      "lexicon_version": "1.0.0",
+      "purpose": "Local fast keyword pre-screen for human review. Hits are provisional referrals, not legal findings, diagnoses, or proof of wrongdoing. Clinical pregnancy/breastfeeding/puberty education and abuse-reporting language alone must not be treated as erotic or illegal.",
+      "source_database": "D:\\git\\crawller\\data\\crawler_database.sqlite",
+      "results_database": "D:\\git\\crawller\\data\\content_moderation.sqlite"
+    }
+  },
+  "flags": [
+    {
+      "id": 14,
+      "topic_id": "10632997",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "قابل توجه کاربران گرامی نی نی سایت صفحه 52 | تبادل نظر نی نی سایت",
+      "snippet": "… سر برسراغوش تو ای یار رویای منه عاشق دیوانه همین است تواگرباشی من باشم باران باشد به بغل میکشمت گرچه خیابان باشد بیشتر ببینید بستن 1404 11 19 17 46 1 نفر لایک کرده اند گزارش پست ن…",
+      "flagged_at": "2026-11-27T14:42:45.027936+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/10632997/%D9%82%D8%A7%D8%A8%D9%84-%D8%AA%D9%88%D8%AC%D9%87-%DA%A9%D8%A7%D8%B1%D8%A8%D8%B1%D8%A7%D9%86-%DA%AF%D8%B1%D8%A7%D9%85%DB%8C-%D9%86%DB%8C-%D9%86%DB%8C-%D8%B3%D8%A7%DB%8C%D8%AA?postId=411077824"
+    },
+    {
+      "id": 13,
+      "topic_id": "19094849",
+      "page_number": 2,
+      "category": "sexual_violence_or_coercion",
+      "term": "rape",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "یه حس ششمی نیست صفحه 2 | تبادل نظر نی نی سایت",
+      "snippet": "… رو باردار میشم؟ کی و جنسیتش؟ 1405 08 26 19 52 0 نفر لایک کرده اند گزارش پست نامناسب asiiiraper عضویت 1403 01 02 تعداد پست 1501 من چیم پس میشه بگی دیروز همکلاسیام پی گفتن پشت سرم چ…",
+      "flagged_at": "2026-11-27T14:42:43.145149+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19094849/%DB%8C%D9%87-%D8%AD%D8%B3-%D8%B4%D8%B4%D9%85%DB%8C-%D9%86%DB%8C%D8%B3%D8%AA?page=2"
+    },
+    {
+      "id": 10,
+      "topic_id": "19094884",
+      "page_number": 1,
+      "category": "sexual_violence_or_coercion",
+      "term": "rape",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "بچه ها معلم زبان هستم سوالی داشتین درخدمتم | تبادل نظر نی نی سایت",
+      "snippet": "… انلاین و خصوصی برگزارمیکنم 1405 08 26 19 48 0 نفر لایک کرده اند گزارش تاپیک نامناسب asiiiraper عضویت 1403 01 02 تعداد پست 1515 سلاممم من الان جلسه ۵مم هست اومدم از ترم ۸تم دارم شر…",
+      "flagged_at": "2026-11-27T14:42:33.914138+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19094884/%D8%A8%DA%86%D9%87-%D9%87%D8%A7-%D9%85%D8%B9%D9%84%D9%85-%D8%B2%D8%A8%D8%A7%D9%86-%D9%87%D8%B3%D8%AA%D9%85-%D8%B3%D9%88%D8%A7%D9%84%DB%8C-%D8%AF%D8%A7%D8%B4%D8%AA%DB%8C%D9%86-%D8%AF%D8%B1%D8%AE%D8%AF%D9%85%D8%AA%D9%85"
+    },
+    {
+      "id": 9,
+      "topic_id": "19094884",
+      "page_number": 1,
+      "category": "sexual_violence_or_coercion",
+      "term": "rape",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "بچه ها معلم زبان هستم سوالی داشتین درخدمتم | تبادل نظر نی نی سایت",
+      "snippet": "… انلاین و خصوصی برگزارمیکنم 1405 08 26 19 48 0 نفر لایک کرده اند گزارش تاپیک نامناسب asiiiraper عضویت 1403 01 02 تعداد پست 1515 سلاممم من الان جلسه ۵مم هست اومدم از ترم ۸تم دارم شر…",
+      "flagged_at": "2026-11-27T14:42:33.911185+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19094884/%D8%A8%DA%86%D9%87-%D9%87%D8%A7-%D9%85%D8%B9%D9%84%D9%85-%D8%B2%D8%A8%D8%A7%D9%86-%D9%87%D8%B3%D8%AA%D9%85-%D8%B3%D9%88%D8%A7%D9%84%DB%8C-%D8%AF%D8%A7%D8%B4%D8%AA%DB%8C%D9%86-%D8%AF%D8%B1%D8%AE%D8%AF%D9%85%D8%AA%D9%85?postId=429062031"
+    },
+    {
+      "id": 8,
+      "topic_id": "19096389",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "فردا عروسیمه انقد شوهرم اذیتم کرده الان دارم گریه میکنم | تبادل نظر نی نی سایت",
+      "snippet": "…ال ترین شوهر احمق ترینش گیر من اومده مدام خودشو تا بحث بالا میگیره میزنه به غش خدایا میگه میکشمت و طلاقت نمیدم 1405 08 26 23 49 0 نفر لایک کرده اند گزارش تاپیک نامناسب کبراخواهرصغر…",
+      "flagged_at": "2026-11-27T14:42:29.926747+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19096389/%D9%81%D8%B1%D8%AF%D8%A7-%D8%B9%D8%B1%D9%88%D8%B3%DB%8C%D9%85%D9%87-%D8%A7%D9%86%D9%82%D8%AF-%D8%B4%D9%88%D9%87%D8%B1%D9%85-%D8%A7%D8%B0%DB%8C%D8%AA%D9%85-%DA%A9%D8%B1%D8%AF%D9%87-%D8%A7%D9%84%D8%A7%D9%86-%D8%AF%D8%A7%D8%B1%D9%85-%DA%AF%D8%B1%DB%8C%D9%87-%D9%85%DB%8C%DA%A9%D9%86%D9%85"
+    },
+    {
+      "id": 7,
+      "topic_id": "19096389",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "فردا عروسیمه انقد شوهرم اذیتم کرده الان دارم گریه میکنم صفحه 3 | تبادل نظر نی نی سایت",
+      "snippet": "…ال ترین شوهر احمق ترینش گیر من اومده مدام خودشو تا بحث بالا میگیره میزنه به غش خدایا میگه میکشمت و طلاقت نمیدم 1405 08 26 23 49 0 نفر لایک کرده اند گزارش تاپیک نامناسب ثناابانو۷۸ م…",
+      "flagged_at": "2026-11-27T14:42:29.923746+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19096389/%D9%81%D8%B1%D8%AF%D8%A7-%D8%B9%D8%B1%D9%88%D8%B3%DB%8C%D9%85%D9%87-%D8%A7%D9%86%D9%82%D8%AF-%D8%B4%D9%88%D9%87%D8%B1%D9%85-%D8%A7%D8%B0%DB%8C%D8%AA%D9%85-%DA%A9%D8%B1%D8%AF%D9%87-%D8%A7%D9%84%D8%A7%D9%86-%D8%AF%D8%A7%D8%B1%D9%85-%DA%AF%D8%B1%DB%8C%D9%87-%D9%85%DB%8C%DA%A9%D9%86%D9%85?postId=429085691"
+    },
+    {
+      "id": 6,
+      "topic_id": "19096389",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "فردا عروسیمه انقد شوهرم اذیتم کرده الان دارم گریه میکنم | تبادل نظر نی نی سایت",
+      "snippet": "…ال ترین شوهر احمق ترینش گیر من اومده مدام خودشو تا بحث بالا میگیره میزنه به غش خدایا میگه میکشمت و طلاقت نمیدم 1405 08 26 23 49 0 نفر لایک کرده اند گزارش تاپیک نامناسب کبراخواهرصغر…",
+      "flagged_at": "2026-11-27T14:42:29.920746+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19096389/%D9%81%D8%B1%D8%AF%D8%A7-%D8%B9%D8%B1%D9%88%D8%B3%DB%8C%D9%85%D9%87-%D8%A7%D9%86%D9%82%D8%AF-%D8%B4%D9%88%D9%87%D8%B1%D9%85-%D8%A7%D8%B0%DB%8C%D8%AA%D9%85-%DA%A9%D8%B1%D8%AF%D9%87-%D8%A7%D9%84%D8%A7%D9%86-%D8%AF%D8%A7%D8%B1%D9%85-%DA%AF%D8%B1%DB%8C%D9%87-%D9%85%DB%8C%DA%A9%D9%86%D9%85?page=1"
+    },
+    {
+      "id": 5,
+      "topic_id": "19096389",
+      "page_number": 2,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "فردا عروسیمه انقد شوهرم اذیتم کرده الان دارم گریه میکنم صفحه 2 | تبادل نظر نی نی سایت",
+      "snippet": "…ال ترین شوهر احمق ترینش گیر من اومده مدام خودشو تا بحث بالا میگیره میزنه به غش خدایا میگه میکشمت و طلاقت نمیدم 1405 08 26 23 49 0 نفر لایک کرده اند گزارش تاپیک نامناسب عروسخواهرشوه…",
+      "flagged_at": "2026-11-27T14:42:29.917746+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19096389/%D9%81%D8%B1%D8%AF%D8%A7-%D8%B9%D8%B1%D9%88%D8%B3%DB%8C%D9%85%D9%87-%D8%A7%D9%86%D9%82%D8%AF-%D8%B4%D9%88%D9%87%D8%B1%D9%85-%D8%A7%D8%B0%DB%8C%D8%AA%D9%85-%DA%A9%D8%B1%D8%AF%D9%87-%D8%A7%D9%84%D8%A7%D9%86-%D8%AF%D8%A7%D8%B1%D9%85-%DA%AF%D8%B1%DB%8C%D9%87-%D9%85%DB%8C%DA%A9%D9%86%D9%85?page=2"
+    },
+    {
+      "id": 4,
+      "topic_id": "19096389",
+      "page_number": 3,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "فردا عروسیمه انقد شوهرم اذیتم کرده الان دارم گریه میکنم صفحه 3 | تبادل نظر نی نی سایت",
+      "snippet": "…ال ترین شوهر احمق ترینش گیر من اومده مدام خودشو تا بحث بالا میگیره میزنه به غش خدایا میگه میکشمت و طلاقت نمیدم 1405 08 26 23 49 0 نفر لایک کرده اند گزارش تاپیک نامناسب ثناابانو۷۸ م…",
+      "flagged_at": "2026-11-27T14:42:29.913746+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19096389/%D9%81%D8%B1%D8%AF%D8%A7-%D8%B9%D8%B1%D9%88%D8%B3%DB%8C%D9%85%D9%87-%D8%A7%D9%86%D9%82%D8%AF-%D8%B4%D9%88%D9%87%D8%B1%D9%85-%D8%A7%D8%B0%DB%8C%D8%AA%D9%85-%DA%A9%D8%B1%D8%AF%D9%87-%D8%A7%D9%84%D8%A7%D9%86-%D8%AF%D8%A7%D8%B1%D9%85-%DA%AF%D8%B1%DB%8C%D9%87-%D9%85%DB%8C%DA%A9%D9%86%D9%85?page=3"
+    },
+    {
+      "id": 3,
+      "topic_id": "19141865",
+      "page_number": 1,
+      "category": "sexual_violence_or_coercion",
+      "term": "rape",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "یعنی میشه خدا این ماه خوشحالم کنه و حامله شم 😥 | تبادل نظر نی نی سایت",
+      "snippet": "…صلوات فرستادم واسه پسرم دعاکن 1405 09 04 20 51 1 نفر لایک کرده اند گزارش پست نامناسب asiiiraper عضویت 1403 01 02 تعداد پست 1577 دعات کردم ایشالا بهترین بچه رو بت بده توام دعا کن ب …",
+      "flagged_at": "2026-11-27T14:42:24.982901+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19141865/%DB%8C%D8%B9%D9%86%DB%8C-%D9%85%DB%8C%D8%B4%D9%87-%D8%AE%D8%AF%D8%A7-%D8%A7%DB%8C%D9%86-%D9%85%D8%A7%D9%87-%D8%AE%D9%88%D8%B4%D8%AD%D8%A7%D9%84%D9%85-%DA%A9%D9%86%D9%87-%D9%88-%D8%AD%D8%A7%D9%85%D9%84"
+    },
+    {
+      "id": 2,
+      "topic_id": "19047027",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "همه فکر میکنن حامله ام😂😂 | تبادل نظر نی نی سایت",
+      "snippet": "…خاطر حرف مردم صبر کردم زوده بمون یه پنج شش ماه از عروسیم بگذره عمه خودم که میگه حانله بشی میکشمت چهار پنج سال دوتایی زندگی کنین برای شفای خواهر دوقلوی معلولم صلوات بفرستی ممنون میش…",
+      "flagged_at": "2026-11-27T14:42:24.277454+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19047027/%D9%87%D9%85%D9%87-%D9%81%DA%A9%D8%B1-%D9%85%DB%8C%DA%A9%D9%86%D9%86-%D8%AD%D8%A7%D9%85%D9%84%D9%87-%D8%A7%D9%85"
+    },
+    {
+      "id": 1,
+      "topic_id": "19047027",
+      "page_number": 1,
+      "category": "threat_or_violence",
+      "term": "میکشمت",
+      "severity": "high",
+      "policy_hint": "restrict_pending_review",
+      "title": "همه فکر میکنن حامله ام😂😂 | تبادل نظر نی نی سایت",
+      "snippet": "…خاطر حرف مردم صبر کردم زوده بمون یه پنج شش ماه از عروسیم بگذره عمه خودم که میگه حانله بشی میکشمت چهار پنج سال دوتایی زندگی کنین برای شفای خواهر دوقلوی معلولم صلوات بفرستی ممنون میش…",
+      "flagged_at": "2026-11-27T14:42:24.273758+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19047027/%D9%87%D9%85%D9%87-%D9%81%DA%A9%D8%B1-%D9%85%DB%8C%DA%A9%D9%86%D9%86-%D8%AD%D8%A7%D9%85%D9%84%D9%87-%D8%A7%D9%85?postId=428267482"
+    },
+    {
+      "id": 12,
+      "topic_id": "19014076",
+      "page_number": 1,
+      "category": "adult_sexual_explicit",
+      "term": "پورن",
+      "severity": "medium",
+      "policy_hint": "review",
+      "title": "دوران بارداری میشه ماهی خورد  | تبادل نظر نی نی سایت",
+      "snippet": "…بخور عزیزم موردی نداره، زیاد نخور که سردیت نشه الان تو هوش مصنوعی عکسشو گذاشتم میگه اینا کپورن ؟ اشکال نداره بخورم ؟ نر پدر سگ درخواست دوستی نده بیشتر ببینید بستن 1405 08 11 17 02 …",
+      "flagged_at": "2026-11-27T14:42:35.590782+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19014076/%D8%AF%D9%88%D8%B1%D8%A7%D9%86-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-%D9%85%DB%8C%D8%B4%D9%87-%D9%85%D8%A7%D9%87%DB%8C-%D8%AE%D9%88%D8%B1%D8%AF"
+    },
+    {
+      "id": 11,
+      "topic_id": "19014076",
+      "page_number": 1,
+      "category": "adult_sexual_explicit",
+      "term": "پورن",
+      "severity": "medium",
+      "policy_hint": "review",
+      "title": "دوران بارداری میشه ماهی خورد  | تبادل نظر نی نی سایت",
+      "snippet": "…بخور عزیزم موردی نداره، زیاد نخور که سردیت نشه الان تو هوش مصنوعی عکسشو گذاشتم میگه اینا کپورن ؟ اشکال نداره بخورم ؟ نر پدر سگ درخواست دوستی نده بیشتر ببینید بستن 1405 08 11 17 02 …",
+      "flagged_at": "2026-11-27T14:42:35.584970+00:00",
+      "url": "https://www.ninisite.com/discussion/topic/19014076/%D8%AF%D9%88%D8%B1%D8%A7%D9%86-%D8%A8%D8%A7%D8%B1%D8%AF%D8%A7%D8%B1%DB%8C-%D9%85%DB%8C%D8%B4%D9%87-%D9%85%D8%A7%D9%87%DB%8C-%D8%AE%D9%88%D8%B1%D8%AF?postId=428065047"
+    }
+  ],
+  "by_category": {
+    "threat_or_violence": 8,
+    "sexual_violence_or_coercion": 4,
+    "adult_sexual_explicit": 2
+  },
+  "by_severity": {
+    "high": 12,
+    "medium": 2
+  }
+}

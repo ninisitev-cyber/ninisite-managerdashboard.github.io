@@ -437,6 +437,19 @@ if (process.argv.includes('--export')) {
         return sendFile(res, xlsxExport, 'keyword-flags.xlsx');
       }
 
+      if (url.pathname === '/api/segmentation/status' && req.method === 'GET') {
+        try {
+          const raw = await readFile(path.join(project, 'public', 'data', 'segmentation.json'), 'utf8');
+          return json(res, 200, JSON.parse(raw));
+        } catch {
+          return json(res, 200, { schemaVersion: 1, run: null, limitations: ['No segmentation summary has been exported.'] });
+        }
+      }
+      if (url.pathname === '/api/segmentation/refresh' && req.method === 'POST') {
+        await runPython(['-m', 'segmentation.cli', 'export-dashboard'], 120_000);
+        const raw = await readFile(path.join(project, 'public', 'data', 'segmentation.json'), 'utf8');
+        return json(res, 200, JSON.parse(raw));
+      }
       if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Unknown API route' });
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
       const name = decodeURIComponent(url.pathname);
@@ -455,6 +468,7 @@ if (process.argv.includes('--export')) {
     console.log(`Control dashboard: http://127.0.0.1:${port}/control.html`);
     console.log(`Detector:          http://127.0.0.1:${port}/detector.html`);
     console.log(`Crawl review:      http://127.0.0.1:${port}/crawl-review.html`);
+    console.log(`Segmentation:      http://127.0.0.1:${port}/segmentation.html`);
     // Start after listen so a blocked SQLite open cannot prevent binding the port.
     setImmediate(() => {
       void syncPublicLexicon();

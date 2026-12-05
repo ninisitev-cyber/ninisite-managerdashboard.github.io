@@ -70,8 +70,9 @@ async function classify(semantic = false) {
   } catch (error) {if (seq === requestSequence) notice.textContent = error instanceof Error ? error.message : String(error);}
 }
 async function loadStatus() {
-  try {const s = await api<{predictions: number; verified: number; review_queue: number; semantic_pending: number; semantic_failed: number; api_requests: number; input_tokens: number; output_tokens: number; api_available: boolean; api_accounted_usd: number; api_budget_usd: number; daily_remaining_usd: number; classification_mode: string}>('status');
-    byId('stats').textContent = `${s.classification_mode} · ${s.predictions.toLocaleString('fa-IR')} تحلیل · صف بازبینی ${s.review_queue.toLocaleString('fa-IR')} · در انتظار ${s.semantic_pending.toLocaleString('fa-IR')} · ناموفق ${s.semantic_failed.toLocaleString('fa-IR')} · API ${s.api_available ? 'آماده' : 'تنظیم‌نشده'} · ${s.api_requests.toLocaleString('fa-IR')} درخواست · توکن ${s.input_tokens.toLocaleString('fa-IR')}/${s.output_tokens.toLocaleString('fa-IR')} · $${s.api_accounted_usd.toFixed(4)} / $${s.api_budget_usd} · ماندهٔ روزانه $${s.daily_remaining_usd.toFixed(2)}`;
+  try {const s = await api<{predictions: number; verified: number; review_queue: number; semantic_pending: number; semantic_failed: number; api_requests: number; input_tokens: number; output_tokens: number; api_available: boolean; api_accounted_usd: number; api_budget_usd: number; daily_remaining_usd: number; classification_mode: string; legacy_labeling_accounted_usd?: number}>('status');
+    const legacy = typeof s.legacy_labeling_accounted_usd === 'number' ? ` · برچسب‌گذاری قبلی $${s.legacy_labeling_accounted_usd.toFixed(4)} / $5 جدا` : '';
+    byId('stats').textContent = `${s.classification_mode} · ${s.predictions.toLocaleString('fa-IR')} تحلیل · صف بازبینی ${s.review_queue.toLocaleString('fa-IR')} · در انتظار ${s.semantic_pending.toLocaleString('fa-IR')} · ناموفق ${s.semantic_failed.toLocaleString('fa-IR')} · API ${s.api_available ? 'آماده' : 'تنظیم‌نشده'} · ${s.api_requests.toLocaleString('fa-IR')} درخواست · توکن ${s.input_tokens.toLocaleString('fa-IR')}/${s.output_tokens.toLocaleString('fa-IR')} · $${s.api_accounted_usd.toFixed(4)} / $${s.api_budget_usd}${legacy} · ماندهٔ روزانه $${s.daily_remaining_usd.toFixed(2)}`;
   } catch {byId('stats').textContent = 'سرور محلی در دسترس نیست';}
 }
 function multiSelect(all: string[], selected: string[], title: string): HTMLElement {
@@ -129,8 +130,12 @@ byId('batch').onclick = async () => {
   const button = byId<HTMLButtonElement>('batch'); button.disabled = true;
   byId('batch-status').textContent = 'در حال پردازش…';
   try {const limit = Number(byId<HTMLInputElement>('batch-limit').value);
-    const out = await api<{processed: number; skipped_existing_or_errors: number; failed: number}>('batch', {limit, semantic: false});
-    byId('batch-status').textContent = `${out.processed} صفحه پردازش شد؛ ${out.skipped_existing_or_errors} قبلاً پردازش شده بود؛ ${out.failed} خطا.`;
+    const retry = byId<HTMLInputElement>('batch-retry').checked;
+    const out = await api<{processed: number; messages?: number; pages?: number; pages_fallback?: number; unique_texts?: number; duplicates?: number; excluded?: number; pending?: number; skipped_existing_or_errors: number; failed: number; retried: number; failed_queue: number; limit?: number; limit_unit?: string}>('batch', {limit, semantic: false, retry_failed: retry});
+    const messages = out.messages ?? out.processed;
+    const pages = out.pages ?? out.processed;
+    const unit = out.limit_unit === 'messages' ? 'پیام' : (out.limit_unit ?? '');
+    byId('batch-status').textContent = `${messages} پیام از ${pages} صفحه پردازش شد (${out.pages_fallback ?? 0} بازگشت به متن صفحه)؛ متن یکتا ${out.unique_texts ?? '—'}؛ تکراری ${out.duplicates ?? out.skipped_existing_or_errors}؛ حذف‌شده ${out.excluded ?? 0}؛ در انتظار معنایی ${out.pending ?? 0}؛ ${out.retried} خطای قبلی دوباره انجام شد؛ خطای تازه ${out.failed}؛ صف خطا ${out.failed_queue}. حد این اجرا: ${out.limit ?? ''} ${unit}.`;
     void loadStatus(); void loadRecords();
   } catch (error) {byId('batch-status').textContent = error instanceof Error ? error.message : String(error);}
   finally {button.disabled = false;}
