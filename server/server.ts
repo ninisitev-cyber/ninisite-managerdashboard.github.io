@@ -450,6 +450,56 @@ if (process.argv.includes('--export')) {
         const raw = await readFile(path.join(project, 'public', 'data', 'segmentation.json'), 'utf8');
         return json(res, 200, JSON.parse(raw));
       }
+      if (url.pathname === '/api/pipeline-review/summary' && req.method === 'GET') {
+        try {
+          return json(res, 200, await runPythonJson(['-m', 'content_exclusion.cli', 'summary'], 60_000));
+        } catch {
+          return json(res, 200, { schemaVersion: 1, productionReady: false, humanVerifiedAccuracy: null, storePresent: false });
+        }
+      }
+      if (url.pathname === '/api/pipeline-review/queue' && req.method === 'GET') {
+        const kind = url.searchParams.get('kind') || 'exclusion';
+        const allowed = new Set(['exclusion', 'tags', 'keywords', 'brands', 'clusters']);
+        if (!allowed.has(kind)) return json(res, 400, { error: 'unknown queue' });
+        if (kind === 'exclusion') {
+          return json(res, 200, await runPythonJson(['-m', 'content_exclusion.cli', '--limit', '30', 'queue'], 60_000));
+        }
+        return json(res, 200, await runPythonJson(['-m', 'segmentation.cli', 'review-queue', '--kind', kind, '--limit', '30'], 60_000));
+      }
+      if (url.pathname === '/api/pipeline-review/decision' && req.method === 'POST') {
+        const body = await readBody(req);
+        const kind = String(body.kind || '');
+        const action = String(body.action || '');
+        const reviewer = String(body.reviewer || '').trim();
+        const allowedActions = new Set(['confirm', 'correct', 'reject', 'uncertain']);
+        if (!allowedActions.has(action) || !reviewer || reviewer.length > 100) {
+          return json(res, 400, { error: 'action and reviewer are required' });
+        }
+        const notes = String(body.notes || '').slice(0, 500);
+        if (kind === 'exclusion') {
+          const args = ['-m', 'content_exclusion.cli', 'review', '--message-id', String(body.message_id || ''), '--action', action, '--reviewer', reviewer, '--notes', notes];
+          if (body.classification) args.push('--classification', String(body.classification));
+          return json(res, 200, await runPythonJson(args, 60_000));
+        }
+        if (kind === 'tags') {
+          const args = ['-m', 'segmentation.cli', 'review-tag', '--tag-id', String(body.tag_id || ''), '--action', action, '--reviewer', reviewer];
+          if (body.label) args.push('--label', String(body.label));
+          return json(res, 200, await runPythonJson(args, 60_000));
+        }
+        if (kind === 'keywords') {
+          return json(res, 200, await runPythonJson(['-m', 'segmentation.cli', 'review-keyword', '--candidate-id', String(body.candidate_id || ''), '--action', action, '--reviewer', reviewer, '--notes', notes], 60_000));
+        }
+        if (kind === 'brands') {
+          return json(res, 200, await runPythonJson(['-m', 'segmentation.cli', 'review-brand', '--brand-id', String(body.brand_id || ''), '--action', action, '--reviewer', reviewer], 60_000));
+        }
+        if (kind === 'clusters') {
+          const clusterAction = action === 'confirm' ? 'approve' : action === 'uncertain' ? 'mixed' : action;
+          const args = ['-m', 'segmentation.cli', 'review-cluster', '--run-dir', String(body.run_dir || ''), '--algorithm', String(body.algorithm || ''), '--cluster-id', String(body.cluster_id || ''), '--action', clusterAction, '--reviewer', reviewer, '--notes', notes];
+          for (const category of [].concat(body.category || [])) args.push('--category', String(category));
+          return json(res, 200, await runPythonJson(args, 60_000));
+        }
+        return json(res, 400, { error: 'unknown queue' });
+      }
       if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Unknown API route' });
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
       const name = decodeURIComponent(url.pathname);
@@ -469,6 +519,7 @@ if (process.argv.includes('--export')) {
     console.log(`Detector:          http://127.0.0.1:${port}/detector.html`);
     console.log(`Crawl review:      http://127.0.0.1:${port}/crawl-review.html`);
     console.log(`Segmentation:      http://127.0.0.1:${port}/segmentation.html`);
+    console.log(`Pipeline review:   http://127.0.0.1:${port}/pipeline-review.html`);
     // Start after listen so a blocked SQLite open cannot prevent binding the port.
     setImmediate(() => {
       void syncPublicLexicon();

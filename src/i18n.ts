@@ -11,6 +11,7 @@ const dict = {
   navCrawlReview: { en: 'Crawl review', fa: 'بازبینی خزش' },
   navAnalysis: { en: 'Analysis report', fa: 'گزارش تحلیلی' },
   navSegmentation: { en: 'Audience segments', fa: 'بخش‌بندی مخاطب' },
+  navPipelineReview: { en: 'Pipeline review', fa: 'بازبینی دو خط لوله' },
   langEn: { en: 'EN', fa: 'EN' },
   langFa: { en: 'FA', fa: 'فا' },
   langSwitch: { en: 'Language', fa: 'زبان' },

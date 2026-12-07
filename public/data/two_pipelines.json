@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "productionReady": false,
+  "humanVerifiedAccuracy": null,
+  "taxonomyVersion": "1.0.0",
+  "classifierVersion": "political-religious-v1",
+  "storePresent": true,
+  "runs": 5,
+  "decisions": 1000,
+  "eligible": 977,
+  "excluded": 23,
+  "reviewPending": 23,
+  "apiCostUsd": 0.0,
+  "limitations": [
+    "Human gold is not present. These counts are operational, not accuracy.",
+    "This payload has no message text, user ids, or evidence phrases.",
+    "Exclusion does not delete crawled source rows.",
+    "The development brand list is not a complete brand database.",
+    "Cluster labels still propagate only after a stored human review.",
+    "Cohere embed-v4 is optional and verified via Metis embeddings; chat completions are not used as vectors."
+  ],
+  "embedding": {
+    "defaultModel": "local-tfidf-svd-v1",
+    "optionalModel": "cohere-embed-v4",
+    "status": "verified",
+    "integrated": true,
+    "dimensions": 1536,
+    "endpoint": "https://api.metisai.ir/cohere/v2/embed",
+    "vectorField": "embeddings.float",
+    "providerModel": "embed-v4.0",
+    "deepseekEmbeddings": {
+      "status": "blocked",
+      "reason": "No documented DeepSeek embeddings endpoint was found. A speculative request was not sent. Chat completion was not called and its text was not treated as a vector."
+    },
+    "chatCompletionsEmbedModel": {
+      "status": "blocked",
+      "reason": "The documented chat-completions URL returned 404 and no numeric vector. Generated text was not converted into an embedding."
+    },
+    "latestComparison": {
+      "runId": "embed-v4-20261205T114058Z-17ae7c71d7",
+      "dryRun": false,
+      "messages": 977,
+      "measuredUsd": 0.006275,
+      "inputTokens": 47535,
+      "labelsPropagated": false,
+      "humanVerifiedAccuracy": null,
+      "productionReady": false,
+      "hdbscanNoise": {
+        "localTfidf": 0.772,
+        "cohere": 0.8654
+      }
+    }
+  },
+  "brandTaxonomyVersion": "brand-v1",
+  "budgetCapUsd": 9.0
+}
