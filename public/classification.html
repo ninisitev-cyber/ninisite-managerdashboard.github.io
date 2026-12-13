@@ -19,13 +19,13 @@
   <div id="notice" role="status" aria-live="polite"></div>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۱ · متن جدید</p><h2>تحلیل زنده</h2></div><span class="pill">اطلاعات شخصی پیش از API حذف می‌شود</span></div>
     <label for="message">متن پیام</label><textarea id="message" rows="5" maxlength="10000" placeholder="مثلاً: آیا دربارهٔ کشتن در این خبر گزارشی وجود دارد؟"></textarea>
-    <div class="actions"><button id="keyword" class="primary" type="button">تحلیل واژه‌ای</button><button id="semantic" type="button">تحلیل معنایی با API</button><button id="clear" type="button">پاک کردن</button></div>
+    <div class="actions"><button id="keyword" class="primary" type="button">تحلیل واژه‌ای</button><button id="semantic" type="button">فقط API</button><button id="hybrid" type="button">تحلیل ترکیبی</button><button id="clear" type="button">پاک کردن</button></div>
     <p class="hint">تحلیل واژه‌ای بدون کلید API کار می‌کند و نبود کلیدواژه به معنی ایمن بودن نیست. دکمهٔ تحلیل معنایی یک درخواست به ارائه‌دهندهٔ تنظیم‌شده می‌فرستد. سقف آزمایشی ۲۰ دلار در کد اعمال می‌شود و شکست API برچسب «بدون تخلف» نمی‌سازد.</p>
     <div id="result" class="result" hidden></div>
   </section>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۲ · دادهٔ خزش</p><h2>پردازش آزمایشیِ قابل ادامه</h2></div></div>
-    <p class="hint">از صفحه‌های تاپیک ذخیره‌شده در SQLite نمونه‌برداری می‌شود. این کار خزش تازه آغاز نمی‌کند. پیش‌فرض: ده صفحه، بدون هزینهٔ API.</p>
-    <div class="actions"><label for="batch-limit">تعداد صفحه</label><input id="batch-limit" type="number" min="1" max="2000" value="10"><label><input id="batch-retry" type="checkbox"> تلاش دوباره برای صفحه‌های ناموفق</label><button id="batch" type="button">پردازش و ذخیره</button></div>
+    <p class="hint">پیش‌فرض ده پیام، بدون تماس API است. پردازش معنایی دادهٔ خزش باید جداگانه در پیکربندی مجاز باشد.</p>
+    <div class="actions"><label for="batch-limit">تعداد پیام</label><input id="batch-limit" type="number" min="1" max="2000" value="10"><label for="batch-mode">روش تحلیل</label><select id="batch-mode"><option value="keyword_only">واژه‌ای</option><option value="semantic_only">فقط API</option><option value="hybrid">ترکیبی</option></select><label><input id="batch-retry" type="checkbox"> تلاش دوباره برای صفحه‌های ناموفق</label><label><input id="batch-pending" type="checkbox"> ادامهٔ تحلیل معنایی پیام‌های ذخیره‌شده</label><button id="batch" type="button">پردازش و ذخیره</button></div>
     <p id="batch-status" class="hint"></p>
   </section>
   <section class="panel"><div class="section-head"><div><p class="eyebrow">۳ · بازبینی انسانی</p><h2>پیام‌های رده‌بندی‌شده</h2></div>

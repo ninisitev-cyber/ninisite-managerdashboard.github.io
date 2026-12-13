@@ -43,15 +43,17 @@ function runPythonJson(args, timeoutMs = 120_000) {
     try { await access(pythonBin, fsConstants.F_OK); } catch {
       return reject(new Error(`Python not found at ${pythonBin}`));
     }
-    const child = spawn(pythonBin, args, { cwd: repoRoot, windowsHide: true });
+    const child = spawn(pythonBin, args, {
+      cwd: repoRoot, windowsHide: true, env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+    });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill();
       reject(new Error(`Python helper timed out after ${timeoutMs}ms`));
     }, timeoutMs);
-    child.stdout.on('data', chunk => { stdout += chunk; });
-    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
     child.on('error', err => { clearTimeout(timer); reject(err); });
     child.on('close', code => {
       clearTimeout(timer);
@@ -186,9 +188,10 @@ function classificationRequest(payload, timeoutMs = 45_000) {
     let out = '';
     let err = '';
     const timer = setTimeout(() => { child.kill(); reject(new Error('Classification timed out')); }, timeoutMs);
-    child.stdout.on('data', chunk => { out += chunk; });
-    child.stderr.on('data', chunk => { err += chunk; });
+    child.stdout.setEncoding('utf8').on('data', chunk => { out += chunk; });
+    child.stderr.setEncoding('utf8').on('data', chunk => { err += chunk; });
     child.on('error', error => { clearTimeout(timer); reject(error); });
+    child.stdin.on('error', error => { clearTimeout(timer); child.kill(); reject(error); });
     child.on('close', code => {
       clearTimeout(timer);
       try {
@@ -373,13 +376,13 @@ if (process.argv.includes('--export')) {
           const result = await classificationRequest({ action, format });
           res.writeHead(200, { 'Content-Type': format === 'csv' ? 'text/csv; charset=utf-8' : 'application/x-ndjson; charset=utf-8',
             'Content-Disposition': `attachment; filename="verified-labels.${format}"`, 'Cache-Control': 'no-store' });
-          return res.end('\ufeff' + result.content);
+          return res.end((format === 'csv' ? '\ufeff' : '') + result.content);
         }
         if (['classify', 'annotate', 'batch'].includes(action) && req.method === 'POST') {
           const body = await readBody(req);
           if (action === 'batch' && (Number(body.limit) < 1 || Number(body.limit) > 2000))
             return json(res, 400, { error: 'Batch limit must be 1–2000' });
-          return json(res, 200, await classificationRequest({ action, ...body }, action === 'batch' ? 300_000 : 45_000));
+          return json(res, 200, await classificationRequest({ ...body, action }, action === 'batch' ? 300_000 : 110_000));
         }
         return json(res, 405, { error: 'Method not allowed' });
       }
@@ -457,14 +460,19 @@ if (process.argv.includes('--export')) {
           return json(res, 200, { schemaVersion: 1, productionReady: false, humanVerifiedAccuracy: null, storePresent: false });
         }
       }
+      if (url.pathname === '/api/pipeline-review/workspace' && req.method === 'GET') {
+        return json(res, 200, await runPythonJson(['-m', 'segmentation.cli', 'review-workspace'], 60_000));
+      }
       if (url.pathname === '/api/pipeline-review/queue' && req.method === 'GET') {
         const kind = url.searchParams.get('kind') || 'exclusion';
         const allowed = new Set(['exclusion', 'tags', 'keywords', 'brands', 'clusters']);
         if (!allowed.has(kind)) return json(res, 400, { error: 'unknown queue' });
-        if (kind === 'exclusion') {
-          return json(res, 200, await runPythonJson(['-m', 'content_exclusion.cli', '--limit', '30', 'queue'], 60_000));
-        }
-        return json(res, 200, await runPythonJson(['-m', 'segmentation.cli', 'review-queue', '--kind', kind, '--limit', '30'], 60_000));
+        const requested = Number(url.searchParams.get('limit') || 100);
+        const limit = String(Number.isInteger(requested) && requested > 0 ? Math.min(requested, 500) : 100);
+        const args = kind === 'exclusion'
+          ? ['-m', 'content_exclusion.cli', '--limit', limit, 'queue']
+          : ['-m', 'segmentation.cli', 'review-queue', '--kind', kind, '--limit', limit, '--comparison-only'];
+        return json(res, 200, await runPythonJson(args, 60_000));
       }
       if (url.pathname === '/api/pipeline-review/decision' && req.method === 'POST') {
         const body = await readBody(req);
@@ -494,8 +502,14 @@ if (process.argv.includes('--export')) {
         }
         if (kind === 'clusters') {
           const clusterAction = action === 'confirm' ? 'approve' : action === 'uncertain' ? 'mixed' : action;
-          const args = ['-m', 'segmentation.cli', 'review-cluster', '--run-dir', String(body.run_dir || ''), '--algorithm', String(body.algorithm || ''), '--cluster-id', String(body.cluster_id || ''), '--action', clusterAction, '--reviewer', reviewer, '--notes', notes];
-          for (const category of [].concat(body.category || [])) args.push('--category', String(category));
+          const run = path.resolve(repoRoot, String(body.run_dir || ''));
+          if (path.dirname(run) !== path.join(repoRoot, 'runs') || !path.basename(run).startsWith('embed-v4-')) {
+            return json(res, 400, { error: 'invalid comparison run' });
+          }
+          const args = ['-m', 'segmentation.cli', 'review-cluster', '--run-dir', run, '--algorithm', String(body.algorithm || ''), '--cluster-id', String(body.cluster_id || ''), '--action', clusterAction, '--reviewer', reviewer, '--notes', notes];
+          for (const category of (Array.isArray(body.category) ? body.category : [])) {
+            if (typeof category === 'string') args.push('--category', category);
+          }
           return json(res, 200, await runPythonJson(args, 60_000));
         }
         return json(res, 400, { error: 'unknown queue' });

@@ -16,6 +16,8 @@ export type HybridResult = {
   normalized_text?: string; topics: string[]; safety: string[]; contexts: string[];
   priority: string; policy_assessment?: string; workflow?: string; uncertain?: boolean;
   semantic: { status: string; reason?: string; model?: string; labels?: { topics?: string[]; safety?: string[]; contexts?: string[] } };
+  moderation?: { status: string; categories?: string[]; reason?: string };
+  interpretation?: string; disagreements?: Record<string, unknown>;
   keyword_evidence?: Array<{ matched_text: string; canonical_form: string; category: string; contextual_intent: string }>;
   keyword?: { topics: string[]; safety: string[]; contexts: string[] };
 };
@@ -37,6 +39,7 @@ export function statusPanel(s: ClassStatus, lang: Lang = getLang()): string {
     [t('apiConnection', lang), s.api_available ? t('apiReady', lang) : t('apiMissing', lang)],
     [t('processedMessages', lang), n(s.predictions)],
     [t('pendingSemantic', lang), n(s.semantic_pending)],
+    [fa ? 'تحلیل معنایی موفق' : 'Successful semantic', n(s.semantic_available)],
     [t('failedSemantic', lang), n(s.semantic_failed)],
     [t('apiRequests', lang), n(s.api_requests)],
     [t('tokenUse', lang), `${n(s.input_tokens)} / ${n(s.output_tokens)}`],
@@ -55,6 +58,12 @@ function chips(values: string[] | undefined, lang: Lang): string {
 
 export function hybridHtml(p: HybridResult, lang: Lang = getLang()): string {
   const apiLabels = p.semantic.labels;
+  const apiChips = apiLabels ? chips([...(apiLabels.topics || []), ...(apiLabels.safety || []), ...(apiLabels.contexts || [])], lang) : clean(p.semantic.status);
+  const moderation = p.moderation && p.moderation.status !== 'disabled'
+    ? '<p><strong>OpenAI Moderation</strong> · ' + clean(p.moderation.status) + ' · ' + clean((p.moderation.categories || []).join(' · ') || p.moderation.reason || '') + '</p>'
+    : '';
+  const disagreement = Object.keys(p.disagreements || {});
+  const compare = disagreement.length ? '<p>' + (lang === 'fa' ? 'اختلاف روش‌ها' : 'Method disagreement') + ' · ' + clean(disagreement.join(' · ')) + '</p>' : '';
   return `
     <p><strong>${t('normalizedLabel', lang)}:</strong> ${clean(p.normalized_text || '')}</p>
     <p><strong>${t('topicsLabel', lang)}</strong></p><div class="chip-row">${chips(p.topics, lang)}</div>
@@ -65,7 +74,7 @@ export function hybridHtml(p: HybridResult, lang: Lang = getLang()): string {
     <p><strong>${t('keywordEvidence', lang)}</strong></p>
     ${(p.keyword_evidence || []).length ? (p.keyword_evidence || []).map(e => `<div class="note">${clean(e.matched_text)} ← ${clean(e.canonical_form)} · ${clean(e.category)} · ${clean(e.contextual_intent)}</div>`).join('') : `<p class="note">${t('noneFound', lang)}</p>`}
     <p><strong>${t('apiEvidence', lang)}</strong></p>
-    <div class="chip-row">${chips(apiLabels?.topics, lang)} ${chips(apiLabels?.safety, lang)} ${chips(apiLabels?.contexts, lang)}</div>`;
+    <div class="chip-row">${apiChips}</div>${moderation}${compare}`;
 }
 
 type ReviewRow = {
@@ -93,6 +102,9 @@ export async function mountReview(host: HTMLElement, lang: Lang = getLang()): Pr
       const selected = (raw: string | null, fallback: string[]) => raw ? JSON.parse(raw) as string[] : fallback;
       article.innerHTML = `<div class="note">#${row.id} · ${clean(row.source_url || '')} · ${clean(row.annotation_status || row.result.workflow || 'unreviewed')}</div><p dir="rtl">${clean(row.redacted_text).slice(0, 500)}</p>`;
       const topics = checks(tax.topics, selected(row.topics_json, row.result.topics));
+      const evidence = document.createElement('details');
+      evidence.innerHTML = '<summary>' + t('hybridTitle', lang) + '</summary>' + hybridHtml(row.result, lang);
+      article.append(evidence);
       const safety = checks(tax.safety, selected(row.safety_json, row.result.safety));
       const contexts = checks(tax.contexts, selected(row.contexts_json, row.result.contexts));
       const policy = document.createElement('select');
@@ -116,7 +128,8 @@ export async function mountReview(host: HTMLElement, lang: Lang = getLang()): Pr
       save.onclick = async () => {
         save.disabled = true;
         const checked = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLInputElement>('input:checked')).map(x => x.value);
-        const response = await fetch('./api/classification/annotate', {
+        try {
+          const response = await fetch('./api/classification/annotate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             id: row.id, topics: checked(topics), safety: checked(safety), contexts: checked(contexts),
@@ -124,9 +137,13 @@ export async function mountReview(host: HTMLElement, lang: Lang = getLang()): Pr
             policy_assessment: policy.value,
           }),
         });
-        const payload = await response.json();
-        save.disabled = false;
-        save.textContent = response.ok ? t('saveReview', lang) : (payload.error || 'error');
+          const payload = await response.json();
+          save.textContent = response.ok ? (lang === 'fa' ? 'ثبت شد' : 'Saved') : (payload.error || 'error');
+        } catch {
+          save.textContent = t('classUnavailable', lang);
+        } finally {
+          save.disabled = false;
+        }
       };
       article.append(topics, safety, contexts, policy, priority, reviewStatus, reviewer, notes, save);
       cards.append(article);

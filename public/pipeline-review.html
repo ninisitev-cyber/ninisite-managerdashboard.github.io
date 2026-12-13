@@ -1,35 +1,67 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>بازبینی دو خط لوله | دیدبان نی‌نی‌سایت</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آزمایشگاه بخش‌بندی | دیدبان نی‌نی‌سایت</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./classification.css">
-  <link rel="stylesheet" href="./segmentation.css">
+  <link rel="stylesheet" href="./pipeline-review.css">
   <script type="module" src="./assets/pipeline-review.js"></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner">
-  <a class="brand" href="./index.html">دیدبان نی‌نی‌سایت</a>
-  <nav aria-label="ناوبری اصلی"><a href="./index.html">داشبورد</a><a href="./control.html">کنترل خزش</a><a href="./detector.html">واژه‌یاب</a><a href="./classification.html">رده‌بندی محتوا</a><a href="./segmentation.html">بخش‌بندی مخاطب</a><a aria-current="page" href="./pipeline-review.html">بازبینی دو خط لوله</a><a href="./crawl-review.html">گزارش خزش</a></nav>
-</div></header>
-<main class="wrap">
-  <section class="hero"><div><p class="eyebrow">بازبینی انسانی · بدون ادعای دقت نهایی</p><h1>بازبینی حذف سیاسی/مذهبی و برچسب برند</h1>
-    <p>این صفحه فقط روی سرور محلی باز می‌شود. خروجی عمومی عدد و وضعیت است، نه متن خام و نه شناسه کاربر. هیچ برچسبی باور سیاسی، باور مذهبی، یا ترجیح خرید نمی‌سازد.</p></div>
-    <div class="statbox"><span id="stats">در حال بارگذاری…</span><small id="stats-note">تا وقتی مجموعهٔ طلایی انسانی نباشد، این اعداد دقت نیستند.</small></div></section>
-  <div id="notice" role="status"></div>
-  <section class="panel" id="limits"></section>
-  <section class="panel">
-    <div class="section-head"><div><p class="eyebrow">صف‌ها</p><h2>موارد در انتظار</h2></div></div>
-    <p>
-      <button type="button" data-queue="exclusion">حذف سیاسی/مذهبی</button>
-      <button type="button" data-queue="tags">برچسب موضوع و برند</button>
-      <button type="button" data-queue="keywords">کلیدواژهٔ پیشنهادی</button>
-      <button type="button" data-queue="brands">برندهای در انتظار</button>
-      <button type="button" data-queue="clusters">خوشه‌ها</button>
-    </p>
-    <div id="queue"></div>
-  </section>
-</main>
-<footer class="wrap footer">فعال‌سازی تبلیغ و ساخت پروفایل کاربری در این آزمایش انجام نمی‌شود.</footer>
-</body></html>
+  <div class="layout">
+    <aside class="rail" aria-label="ناوبری آزمایشگاه">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">ن</span><span>دیدبان نی‌نی‌سایت<small>مدیریت محتوا</small></span></a>
+      <nav class="site-links" aria-label="صفحه‌های داشبورد">
+        <a href="./index.html">داشبورد اصلی</a>
+        <a href="./control.html">کنترل خزش</a>
+        <a href="./detector.html">واژه‌یاب</a>
+        <a href="./classification.html">رده‌بندی محتوا</a>
+        <a href="./segmentation.html">بخش‌بندی مخاطب</a>
+        <a href="./pipeline-review.html" aria-current="page">آزمایشگاه بخش‌بندی</a>
+        <a href="./crawl-review.html">گزارش خزش</a>
+      </nav>
+      <nav class="section-links" aria-label="بخش‌های آزمایشگاه">
+        <a href="#comparison">مقایسه مدل‌ها</a><a href="#review">صف بازبینی</a><a href="#datasets">مجموعه‌داده‌ها</a>
+      </nav>
+      <div class="rail-footer"><span class="connection-dot" id="connection-dot"></span><span id="connection">در حال اتصال</span></div>
+    </aside>
+    <main class="workspace">
+      <header class="topline"><span>بخش‌بندی مخاطب <span aria-hidden="true">/</span> آزمایشگاه</span><label class="reviewer">بازبین <input id="reviewer" maxlength="100" autocomplete="off" placeholder="نام بازبین"></label></header>
+      <section class="hero" aria-labelledby="page-title">
+        <div><p class="hero-kicker">مقایسهٔ تعبیه‌ها و بازبینی شواهد</p><h1 id="page-title">آزمایشگاه بخش‌بندی</h1><p id="run-description">خلاصهٔ آخرین اجرای مقایسه در حال بارگذاری است.</p><a class="primary jump" href="#review">رفتن به صف بازبینی <span aria-hidden="true">↙</span></a></div>
+        <div class="hero-summary"><span>اجرای مقایسه</span><strong id="run-date">—</strong><small id="run-id" dir="ltr">—</small></div>
+      </section>
+      <div id="metrics" class="metrics" aria-label="شاخص‌های اجرا" aria-busy="true"></div>
+      <div class="top-panels" id="comparison">
+        <section class="panel comparison" aria-labelledby="comparison-title">
+          <div class="section-head"><div><h2 id="comparison-title">مقایسهٔ مدل‌ها</h2><p>نویز و جدایی خوشه‌ها روی بخش کشف</p></div><div class="segmented" id="algorithm"><button type="button" data-algorithm="kmeans" aria-pressed="true">K-means</button><button type="button" data-algorithm="hdbscan" aria-pressed="false">HDBSCAN</button></div></div>
+          <div id="comparison-chart" class="comparison-chart" aria-live="polite"></div>
+          <p class="panel-foot">امتیازهای داخلی کیفیت معنایی انسانی را اندازه نمی‌گیرند.</p>
+        </section>
+        <section class="panel cohort" aria-labelledby="cohort-title">
+          <div class="section-head"><div><h2 id="cohort-title">تقسیم داده‌ها</h2><p>نمونه‌های مشترک در هر دو مدل</p></div></div>
+          <div id="cohort-chart" class="cohort-chart"></div>
+          <p class="panel-foot">برازش خوشه‌ها و شواهد بازبینی از بخش کشف هستند.</p>
+        </section>
+      </div>
+      <section class="panel review" id="review" aria-labelledby="review-title">
+        <div class="section-head review-head"><div><h2 id="review-title">صف بازبینی</h2><p id="queue-count">در حال بارگذاری</p></div><button type="button" class="secondary" id="refresh">به‌روزرسانی</button></div>
+        <nav class="queue-tabs" id="queue-tabs" aria-label="نوع صف">
+          <button type="button" data-queue="exclusion" aria-pressed="true">موارد حذف</button><button type="button" data-queue="clusters" aria-pressed="false">خوشه‌ها</button><button type="button" data-queue="tags" aria-pressed="false">برچسب‌ها</button><button type="button" data-queue="keywords" aria-pressed="false">کلیدواژه‌ها</button><button type="button" data-queue="brands" aria-pressed="false">برندها</button>
+        </nav>
+        <div class="filters"><label class="search"><span>جست‌وجو در صف</span><input id="search" type="search" autocomplete="off" placeholder="شناسه، برچسب یا عبارت شاهد"></label><label id="model-filter" hidden>مدل <select id="model"><option value="all">همهٔ مدل‌ها</option><option value="cohere">Cohere</option><option value="tfidf">TF-IDF</option></select></label><label id="state-filter" hidden>وضعیت <select id="state"><option value="pending">در انتظار</option><option value="all">همه</option><option value="reviewed">بازبینی‌شده</option></select></label></div>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <div class="queue-layout">
+          <div class="queue-list"><div id="queue" class="rows" aria-label="موارد صف"></div><nav id="pages" class="pages" aria-label="صفحه‌بندی صف" hidden><button class="secondary" type="button" id="prev">قبلی</button><span id="page-label"></span><button class="secondary" type="button" id="next">بعدی</button></nav></div>
+          <div id="detail" class="detail" aria-live="polite"></div>
+        </div>
+      </section>
+      <section class="panel datasets" id="datasets" aria-labelledby="datasets-title">
+        <div class="section-head"><div><h2 id="datasets-title">مجموعه‌داده‌ها</h2><p>خروجی‌های محلی و فرم‌های برچسب‌گذاری انسانی</p></div></div>
+        <div id="dataset-list"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

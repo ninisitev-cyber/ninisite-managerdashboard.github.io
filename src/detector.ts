@@ -111,7 +111,7 @@ async function runHybrid(semantic: boolean) {
   try {
     const response = await fetch('./api/classification/classify', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, semantic }),
+      body: JSON.stringify({ text, mode: semantic ? 'hybrid' : 'keyword_only' }),
     });
     const payload = await response.json();
     if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);

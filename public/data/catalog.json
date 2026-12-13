@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-12T14:28:20.193210+00:00",
+  "productionReady": false,
+  "humanVerifiedAccuracy": null,
+  "adsEnabled": false,
+  "userProfiles": false,
+  "datasets": [
+    {
+      "id": "crawl-review",
+      "titleEn": "Crawl coverage",
+      "titleFa": "پوشش خزش",
+      "href": "./crawl-review.html",
+      "file": "crawl-review.json",
+      "status": "published",
+      "noteEn": "Queue counts only. Fetch time is not publish time.",
+      "noteFa": "فقط شمارش صف. زمان دریافت خزش، زمان انتشار مطلب نیست.",
+      "metrics": [
+        {
+          "id": "discovered",
+          "labelEn": "Discovered URLs",
+          "labelFa": "نشانی کشف‌شده",
+          "value": 414475
+        },
+        {
+          "id": "inScope",
+          "labelEn": "In scope",
+          "labelFa": "در محدوده",
+          "value": 220922
+        },
+        {
+          "id": "successfulPages",
+          "labelEn": "Completed pages",
+          "labelFa": "صفحهٔ کامل",
+          "value": 20718
+        },
+        {
+          "id": "pending",
+          "labelEn": "Pending",
+          "labelFa": "در انتظار",
+          "value": 199901
+        },
+        {
+          "id": "coveragePercent",
+          "labelEn": "Coverage %",
+          "labelFa": "درصد پوشش",
+          "value": 9.377970505427255
+        }
+      ]
+    },
+    {
+      "id": "label-sample",
+      "titleEn": "Label sample",
+      "titleFa": "نمونهٔ برچسب",
+      "href": "./index.html#content",
+      "file": "snapshot.json",
+      "status": "published",
+      "noteEn": "Fixed historical sample. Not site-wide accuracy.",
+      "noteFa": "نمونهٔ تاریخی ثابت. دقت کل سایت نیست.",
+      "metrics": [
+        {
+          "id": "messages",
+          "labelEn": "Messages",
+          "labelFa": "پیام",
+          "value": 4819
+        },
+        {
+          "id": "humanReview",
+          "labelEn": "Review queue",
+          "labelFa": "صف بازبینی",
+          "value": 3685
+        },
+        {
+          "id": "contributors",
+          "labelEn": "Contributors observed",
+          "labelFa": "مشارکت‌کنندهٔ مشاهده‌شده",
+          "value": 1997
+        },
+        {
+          "id": "costUsd",
+          "labelEn": "Conservative USD",
+          "labelFa": "سقف محافظه‌کارانهٔ دلار",
+          "value": 2.784307
+        }
+      ]
+    },
+    {
+      "id": "segmentation",
+      "titleEn": "Segmentation",
+      "titleFa": "بخش‌بندی",
+      "href": "./segmentation.html",
+      "file": "segmentation.json",
+      "status": "reference-only",
+      "noteEn": "Model reference is not human gold. No method is recommended.",
+      "noteFa": "مرجع مدل طلای انسانی نیست. هیچ روشی توصیه نشده است.",
+      "metrics": [
+        {
+          "id": "records",
+          "labelEn": "Records",
+          "labelFa": "رکورد",
+          "value": 5252
+        },
+        {
+          "id": "evaluationComplete",
+          "labelEn": "Pilot complete",
+          "labelFa": "آزمایش تمام",
+          "value": false
+        },
+        {
+          "id": "selectedMethod",
+          "labelEn": "Reference method",
+          "labelFa": "روش مرجع",
+          "value": "hybrid_kmeans"
+        },
+        {
+          "id": "testN",
+          "labelEn": "Reference texts",
+          "labelFa": "متن مرجع",
+          "value": 81
+        },
+        {
+          "id": "referenceUsd",
+          "labelEn": "Reference ceiling USD",
+          "labelFa": "سقف مرجع دلار",
+          "value": 0.105772
+        }
+      ]
+    },
+    {
+      "id": "two-pipelines",
+      "titleEn": "Exclusion and embeddings",
+      "titleFa": "حذف و بردار",
+      "href": "./pipeline-review.html",
+      "file": "two_pipelines.json",
+      "status": "operational",
+      "noteEn": "Counts are operational. Exclusion does not delete source rows.",
+      "noteFa": "شمارش عملیاتی است. حذف، ردیف منبع را پاک نمی‌کند.",
+      "metrics": [
+        {
+          "id": "eligible",
+          "labelEn": "Eligible",
+          "labelFa": "واجد",
+          "value": 1000
+        },
+        {
+          "id": "excluded",
+          "labelEn": "Excluded",
+          "labelFa": "حذف‌شده",
+          "value": 25
+        },
+        {
+          "id": "reviewPending",
+          "labelEn": "Review pending",
+          "labelFa": "بازبینی مانده",
+          "value": 25
+        },
+        {
+          "id": "cohereNoise",
+          "labelEn": "Cohere HDBSCAN noise",
+          "labelFa": "نویز بردار کوهیر",
+          "value": 0.9567
+        },
+        {
+          "id": "embedUsd",
+          "labelEn": "Embed ceiling USD",
+          "labelFa": "سقف بردار دلار",
+          "value": 7.5e-05
+        }
+      ]
+    },
+    {
+      "id": "keyword-scan",
+      "titleEn": "Keyword pre-screen",
+      "titleFa": "پیش‌غربال کلیدواژه",
+      "href": "./detector.html",
+      "file": "keyword-scan-latest.json",
+      "status": "published",
+      "noteEn": "Keyword hits are review referrals, not legal findings.",
+      "noteFa": "برخورد کلیدواژه ارجاع بازبینی است، نه حکم حقوقی.",
+      "metrics": [
+        {
+          "id": "pages",
+          "labelEn": "Pages scanned",
+          "labelFa": "صفحهٔ اسکن‌شده",
+          "value": 10355
+        },
+        {
+          "id": "flags",
+          "labelEn": "Flags",
+          "labelFa": "پرچم",
+          "value": 14258
+        },
+        {
+          "id": "topics",
+          "labelEn": "Flagged topics",
+          "labelFa": "تاپیک علامت‌خورده",
+          "value": 2401
+        }
+      ]
+    },
+    {
+      "id": "bad-content",
+      "titleEn": "Earlier flag sample",
+      "titleFa": "نمونهٔ پرچم قبلی",
+      "href": "./crawl-review.html",
+      "file": "bad-content-review.json",
+      "status": "published",
+      "noteEn": "Older lexicon sample. Counts only on this page.",
+      "noteFa": "نمونهٔ واژه‌نامهٔ قدیمی‌تر. در این صفحه فقط شمارش است.",
+      "metrics": [
+        {
+          "id": "pages",
+          "labelEn": "Pages scanned",
+          "labelFa": "صفحهٔ اسکن‌شده",
+          "value": 10163
+        },
+        {
+          "id": "flags",
+          "labelEn": "Flags",
+          "labelFa": "پرچم",
+          "value": 14
+        }
+      ]
+    }
+  ]
+}

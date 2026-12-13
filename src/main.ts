@@ -9,12 +9,23 @@ interface Snapshot {
   scope: { topicPageLimit: number; otherListingPageLimit: number; messageClassificationValidated: boolean; liveConnection: boolean };
 }
 
+interface CatalogMetric { id: string; labelEn: string; labelFa: string; value: number | string | boolean | null }
+interface DatasetCard {
+  id: string; titleEn: string; titleFa: string; href: string; file: string; status: string;
+  noteEn: string; noteFa: string; metrics: CatalogMetric[];
+}
+interface Catalog {
+  schemaVersion: number; generatedAt: string; productionReady: false; humanVerifiedAccuracy: null;
+  adsEnabled: boolean; userProfiles: boolean; datasets: DatasetCard[];
+}
+
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const number = (n: number, digits = 0, lang: Lang = getLang()) => new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { maximumFractionDigits: digits }).format(n);
 const percent = (n: number, lang: Lang = getLang()) => `${number(n, 1, lang)}${lang === 'fa' ? '٪' : '%'}`;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const date = (s: string, lang: Lang = getLang()) => new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tehran' }).format(new Date(s));
 let data: Snapshot;
+let catalog: Catalog | null = null;
 let chartMode: 'hourly' | 'cumulative' = 'hourly';
 let filter: 'all' | 'review' | 'ordinary' = 'all';
 let query = '';
@@ -137,10 +148,39 @@ function contentRows(): string {
   }).join('');
 }
 
+function metricText(value: CatalogMetric['value'], lang: Lang): string {
+  if (typeof value === 'boolean') return value ? (lang === 'fa' ? 'بله' : 'yes') : (lang === 'fa' ? 'خیر' : 'no');
+  if (typeof value === 'number') return number(value, Number.isInteger(value) ? 0 : 4, lang);
+  return value == null ? '—' : esc(value);
+}
+
+function datasetBoard(lang: Lang): string {
+  if (!catalog) return '';
+  const cards = catalog.datasets.map(card => {
+    const title = lang === 'fa' ? card.titleFa : card.titleEn;
+    const note = lang === 'fa' ? card.noteFa : card.noteEn;
+    const metrics = card.metrics.map(metric => `<div><span>${esc(lang === 'fa' ? metric.labelFa : metric.labelEn)}</span><strong>${metricText(metric.value, lang)}</strong></div>`).join('');
+    return `<a class="dataset-card" href="${esc(card.href)}"><div class="dataset-top"><h2>${esc(title)}</h2><span class="tag ${card.status === 'missing' ? 'warm' : 'cool'}">${esc(card.status)}</span></div><div class="dataset-metrics">${metrics}</div><p>${esc(note)}</p></a>`;
+  }).join('');
+  const heading = lang === 'fa' ? 'مجموعه‌داده‌های منتشرشده' : 'Published datasets';
+  const lead = lang === 'fa'
+    ? 'شش مجموعهٔ تجمیعی. دقت انسانی، تبلیغ، و پروفایل کاربر در این‌ها نیست.'
+    : 'Six aggregate datasets. Human accuracy, ads, and user profiles are not in them.';
+  return `<section id="datasets" class="dataset-board" aria-label="${heading}"><div class="panel-heading"><div><h2>${heading}</h2><p>${lead}</p></div><span class="small-pill">${date(catalog.generatedAt, lang)}</span></div><div class="dataset-grid">${cards}</div></section>`;
+}
+
+function catalogNumber(datasetId: string, metricId: string): number | null {
+  const metric = catalog?.datasets.find(item => item.id === datasetId)?.metrics.find(item => item.id === metricId);
+  return typeof metric?.value === 'number' ? metric.value : null;
+}
+
 function render(): void {
   const lang = getLang();
   const d = data.crawl, l = data.labeling;
-  const pending = (d.statuses.pending || 0) + (d.statuses.processing || 0);
+  const pending = catalogNumber('crawl-review', 'pending') ?? ((d.statuses.pending || 0) + (d.statuses.processing || 0));
+  const pagesNow = catalogNumber('crawl-review', 'successfulPages') ?? d.successfulPages;
+  const inScopeNow = catalogNumber('crawl-review', 'inScope') ?? d.inScope;
+  const coverageNow = catalogNumber('crawl-review', 'coveragePercent') ?? d.urlCoveragePercent;
   const reviewShare = l.humanReview / l.messages * 100;
   const roles = roleNames();
   const roleEntries = Object.entries(roles).sort((a, b) => (l.participationCounts[b[0]] || 0) - (l.participationCounts[a[0]] || 0));
@@ -149,12 +189,13 @@ function render(): void {
     ? [['overview', 'grid', 'نمای کلی'], ['crawl', 'layers', 'گردآوری و پوشش'], ['content', 'chart', 'شناخت محتوا'], ['participation', 'people', 'مشارکت'], ['quality', 'shield', 'کیفیت']]
     : [['overview', 'grid', 'Overview'], ['crawl', 'layers', 'Crawl & coverage'], ['content', 'chart', 'Content labels'], ['participation', 'people', 'Participation'], ['quality', 'shield', 'Quality']];
   app.innerHTML = `
-    <aside class="sidebar"><a href="#overview" class="brand"><span class="brand-mark">${lang === 'fa' ? 'ن' : 'N'}</span><span>${t('brand', lang)}<span class="brand-sub">${lang === 'fa' ? 'داده و هوش مصنوعی' : 'Data &amp; AI management'}</span></span></a><div class="side-label">${lang === 'fa' ? 'فضای مدیریت' : 'Management'}</div><nav aria-label="Dashboard sections">${nav.map(([id, i, name], n) => `<a href="#${id}" class="nav-link ${n === 0 ? 'active' : ''}">${icon(i)}<span>${name}</span>${n === 0 ? '<i class="nav-active"></i>' : ''}</a>`).join('')}</nav><div class="sidebar-bottom"><div class="lang-switch" data-lang-switch aria-label="${t('langSwitch', lang)}"></div><div class="private-mark">${icon('shield')} ${lang === 'fa' ? 'فقط دادهٔ تجمیعی' : 'Aggregate data only'}</div><p>${lang === 'fa' ? 'هیچ متن خام، شناسهٔ فردی یا کلید دسترسی در این داشبورد نیست.' : 'No raw posts, personal IDs, or API keys are shown here.'}</p><a href="./control.html">${t('navControl', lang)} ${icon('chart')}</a><a href="./segmentation.html">${t('navSegmentation', lang)}</a><a href="./detector.html">${t('navDetector', lang)} + Excel ${icon('chart')}</a><a href="./classification.html">${lang === 'fa' ? 'رده‌بندی محتوا' : 'Content classification'} ${icon('layers')}</a><a href="./crawl-review.html">${t('navCrawlReview', lang)} ${icon('chart')}</a><a href="./ninisite_all_in_one.html" target="_blank" rel="noreferrer">${t('navAnalysis', lang)} ${icon('external')}</a></div></aside>
+    <aside class="sidebar"><a href="#overview" class="brand"><span class="brand-mark">${lang === 'fa' ? 'ن' : 'N'}</span><span>${t('brand', lang)}<span class="brand-sub">${lang === 'fa' ? 'داده و هوش مصنوعی' : 'Data &amp; AI management'}</span></span></a><div class="side-label">${lang === 'fa' ? 'فضای مدیریت' : 'Management'}</div><nav aria-label="Dashboard sections">${nav.map(([id, i, name], n) => `<a href="#${id}" class="nav-link ${n === 0 ? 'active' : ''}">${icon(i)}<span>${name}</span>${n === 0 ? '<i class="nav-active"></i>' : ''}</a>`).join('')}</nav><div class="sidebar-bottom"><div class="lang-switch" data-lang-switch aria-label="${t('langSwitch', lang)}"></div><div class="private-mark">${icon('shield')} ${lang === 'fa' ? 'فقط دادهٔ تجمیعی' : 'Aggregate data only'}</div><p>${lang === 'fa' ? 'هیچ متن خام، شناسهٔ فردی یا کلید دسترسی در این داشبورد نیست.' : 'No raw posts, personal IDs, or API keys are shown here.'}</p><a href="./control.html">${t('navControl', lang)} ${icon('chart')}</a><a href="./segmentation.html">${t('navSegmentation', lang)}</a><a href="./detector.html">${t('navDetector', lang)} + Excel ${icon('chart')}</a><a href="./classification.html">${lang === 'fa' ? 'رده‌بندی محتوا' : 'Content classification'} ${icon('layers')}</a><a href="./pipeline-review.html">${t('navPipelineReview', lang)} ${icon('layers')}</a><a href="./crawl-review.html">${t('navCrawlReview', lang)} ${icon('chart')}</a><a href="./ninisite_all_in_one.html" target="_blank" rel="noreferrer">${t('navAnalysis', lang)} ${icon('external')}</a></div></aside>
     <main id="main"><header class="topbar"><div class="breadcrumb">${lang === 'fa' ? 'پنل مدیریت' : 'Management'} <span>/</span> ${lang === 'fa' ? 'نمای کلی' : 'Overview'}</div><div class="toolbar"><span class="snapshot-badge"><i></i> ${lang === 'fa' ? 'تصویر دادهٔ ثبت‌شده' : 'Published snapshot'}</span><div class="lang-switch" data-lang-switch aria-label="${t('langSwitch', lang)}"></div><a href="./detector.html" class="icon-button" aria-label="${t('navDetector', lang)}" title="${t('navDetector', lang)}">${icon('search')}</a><a href="./ninisite_all_in_one.html" class="icon-button" aria-label="${t('navAnalysis', lang)}" title="${t('navAnalysis', lang)}" target="_blank" rel="noreferrer">${icon('external')}</a><button id="refresh" class="icon-button" aria-label="${t('refreshAnalysis', lang)}" title="${t('refreshAnalysis', lang)}">${icon('refresh')}</button><button id="print" class="icon-button" aria-label="Print" title="Print">${icon('print')}</button><span class="avatar" aria-label="Management view">${lang === 'fa' ? 'م' : 'M'}</span></div></header>
     <div class="workspace"><section id="overview" class="intro"><div><div class="eyebrow">NINISITE / MANAGEMENT INTELLIGENCE</div><h1>From data to decisions,<br/><span>with clearer visibility.</span></h1><p>Management view of crawl coverage, content labeling, and data quality for Ninisite.</p><a class="button secondary analysis-report-link" href="./control.html">${icon('refresh')} Control center</a><a class="button secondary analysis-report-link" href="./detector.html">${icon('search')} Detector &amp; Excel export</a><a class="button secondary analysis-report-link" href="./crawl-review.html">${icon('layers')} Crawl review</a></div><div class="intro-meta"><div class="date-label">${icon('clock')} Crawl snapshot time</div><strong>${date(d.snapshotAt)}</strong><span>Asia/Tehran · updates when a new snapshot is published</span><button id="export" class="button secondary">${icon('download')} Download aggregate JSON</button></div></section>
-    <div class="notice">${icon('info')}<div><strong>Crawl is not complete yet.</strong><span> ${number(pending)} URLs remain queued. Message analysis is limited to a fixed sample of ${number(l.messages)} messages.</span></div><span class="notice-status">In progress</span></div>
-    <section class="kpi-grid" aria-label="Key metrics"><article class="kpi"><div class="kpi-top"><span>Successfully extracted pages</span>${icon('layers')}</div><strong>${number(d.successfulPages)}</strong><div class="kpi-foot"><span class="positive">${number(d.inScope)} in-scope URLs</span><span>HTML / JSON</span></div></article><article class="kpi"><div class="kpi-top"><span>Discovered URL coverage</span>${icon('chart')}</div><strong>${percent(d.urlCoveragePercent)}</strong><div class="kpi-foot"><span>${number(d.statuses.completed || 0)} URLs completed</span><span class="tag warm">Incomplete coverage</span></div></article><article class="kpi"><div class="kpi-top"><span>Analyzed messages</span>${icon('people')}</div><strong>${number(l.messages)}</strong><div class="kpi-foot"><span>${number(l.contributors)} observed contributors</span><span class="tag cool">Fixed sample</span></div></article><article class="kpi"><div class="kpi-top"><span>Human review queue</span>${icon('shield')}</div><strong>${number(l.humanReview)}</strong><div class="kpi-foot"><span>${percent(reviewShare)} of sample messages</span><span class="tag warm">Needs review</span></div></article></section>
-    <section id="crawl" class="chart-grid"><article class="panel trend-panel"><div class="panel-heading"><div><h2>Crawl progress</h2><p>Stored pages by crawl hour</p></div><div class="segmented" aria-label="Chart mode"><button data-chart="hourly" class="${chartMode === 'hourly' ? 'selected' : ''}" aria-pressed="${chartMode === 'hourly'}">Hourly</button><button data-chart="cumulative" class="${chartMode === 'cumulative' ? 'selected' : ''}" aria-pressed="${chartMode === 'cumulative'}">Cumulative</button></div></div><div id="trend">${trend()}</div><div class="chart-note"><i class="dot teal"></i> Crawl timestamps in Asia/Tehran; not publish traffic.</div></article><article class="panel"><div class="panel-heading"><div><h2>Coverage status</h2><p>In-scope URLs</p></div><span class="small-pill">${number(d.inScope)} URLs</span></div>${donut()}<div class="panel-footer">Skips include pagination caps and documented exclusions.</div></article></section>
+    <div class="notice">${icon('info')}<div><strong>${lang === 'fa' ? 'خزش هنوز کامل نیست.' : 'Crawl is not complete yet.'}</strong><span> ${lang === 'fa' ? `${number(pending)} نشانی در صف است. تحلیل پیام روی نمونهٔ ${number(l.messages)}تایی است.` : `${number(pending)} URLs remain queued. Message analysis is limited to a fixed sample of ${number(l.messages)} messages.`}</span></div><span class="notice-status">${lang === 'fa' ? 'در جریان' : 'In progress'}</span></div>
+    ${datasetBoard(lang)}
+    <section class="kpi-grid" aria-label="Key metrics"><article class="kpi"><div class="kpi-top"><span>${lang === 'fa' ? 'صفحهٔ کامل‌شده' : 'Completed pages'}</span>${icon('layers')}</div><strong>${number(pagesNow)}</strong><div class="kpi-foot"><span class="positive">${number(inScopeNow)} ${lang === 'fa' ? 'نشانی در محدوده' : 'in-scope URLs'}</span><span>${lang === 'fa' ? 'صف فعلی' : 'Current queue'}</span></div></article><article class="kpi"><div class="kpi-top"><span>${lang === 'fa' ? 'پوشش نشانی' : 'URL coverage'}</span>${icon('chart')}</div><strong>${percent(coverageNow)}</strong><div class="kpi-foot"><span>${number(pagesNow)} ${lang === 'fa' ? 'کامل‌شده' : 'completed'}</span><span class="tag warm">${lang === 'fa' ? 'پوشش ناتمام' : 'Incomplete coverage'}</span></div></article><article class="kpi"><div class="kpi-top"><span>Analyzed messages</span>${icon('people')}</div><strong>${number(l.messages)}</strong><div class="kpi-foot"><span>${number(l.contributors)} observed contributors</span><span class="tag cool">Fixed sample</span></div></article><article class="kpi"><div class="kpi-top"><span>Human review queue</span>${icon('shield')}</div><strong>${number(l.humanReview)}</strong><div class="kpi-foot"><span>${percent(reviewShare)} of sample messages</span><span class="tag warm">Needs review</span></div></article></section>
+    <section id="crawl" class="chart-grid"><article class="panel trend-panel"><div class="panel-heading"><div><h2>${lang === 'fa' ? 'نمونهٔ قدیمی خزش' : 'Earlier crawl sample'}</h2><p>${lang === 'fa' ? 'نمودار از تصویر ۲۵ نوامبر است، نه از صف فعلی' : 'Chart uses the 25 November snapshot, not the current queue'}</p></div><div class="segmented" aria-label="Chart mode"><button data-chart="hourly" class="${chartMode === 'hourly' ? 'selected' : ''}" aria-pressed="${chartMode === 'hourly'}">Hourly</button><button data-chart="cumulative" class="${chartMode === 'cumulative' ? 'selected' : ''}" aria-pressed="${chartMode === 'cumulative'}">Cumulative</button></div></div><div id="trend">${trend()}</div><div class="chart-note"><i class="dot teal"></i> Crawl timestamps in Asia/Tehran; not publish traffic.</div></article><article class="panel"><div class="panel-heading"><div><h2>${lang === 'fa' ? 'پوشش همان نمونهٔ قدیمی' : 'Coverage in that older sample'}</h2><p>${lang === 'fa' ? '۲۵ نوامبر، جدا از صف فعلی' : '25 November, separate from the current queue'}</p></div><span class="small-pill">${number(d.inScope)} URLs</span></div>${donut()}<div class="panel-footer">Skips include pagination caps and documented exclusions.</div></article></section>
     <section class="coverage-strip"><div><span class="strip-icon">${icon('layers')}</span><div><span>Pagination sequences covered</span><strong>${number(d.completedSequences)} <small>of ${number(d.sequences)}</small></strong></div></div><div><span>Topics with first 10 pages</span><strong>${number(d.topics.topics_with_first_ten_pages)}</strong></div><div><span>Shorter topics complete</span><strong>${number(d.topics.shorter_topics_complete)}</strong></div><div><span>Pagination goal</span><strong>${number(data.scope.topicPageLimit)} <small>pages / topic</small></strong></div><p>Hitting the requested cap is not the same as reaching every natural sequence end.</p></section>
     <section id="participation" class="analysis-grid"><article class="panel role-panel"><div class="panel-heading"><div><h2>Observed participation roles</h2><p>Message roles, not personal traits</p></div><span class="small-pill">${number(l.contributors)} contributors</span></div><div class="role-chart">${roleEntries.map(([key, name]) => `<div class="role-row"><div><span>${name}</span><strong>${number(l.participationCounts[key] || 0)}</strong></div><div class="role-track"><i style="width:${(l.participationCounts[key] || 0) / maxRole * 100}%"></i></div></div>`).join('')}</div><div class="panel-footer">Roles can overlap; counts are not influence scores.</div></article><article class="panel review-panel"><div class="panel-heading"><div><h2>From labels to review</h2><p>Uncertainty alone can trigger review</p></div>${icon('shield')}</div><div class="review-number">${number(l.humanReview)}<span>messages in human review queue</span></div><div class="review-meter"><i style="width:${reviewShare}%"></i></div><div class="review-breakdown"><div><span>Model suggested review</span><strong>${number(l.modelActions.review || 0)}</strong></div><div><span>Insufficient content context</span><strong>${number(l.contentCounts.insufficient_context || 0)}</strong></div><div><span>Model suggested allow</span><strong>${number(l.modelActions.allow || 0)}</strong></div></div><div class="review-callout">${icon('info')} A model “allow” suggestion does not remove human review. These labels are not legal verdicts or automated moderation decisions.</div></article></section>
     <section id="content" class="panel content-panel"><div class="panel-heading"><div><h2>Sample content labels</h2><p>Multi-label content groups · percentages use ${number(l.messages)} messages</p></div><span class="small-pill">Taxonomy ${esc(l.taxonomyVersion)}</span></div><div class="table-controls"><div class="segmented" aria-label="Content filter"><button data-filter="all" class="${filter === 'all' ? 'selected' : ''}" aria-pressed="${filter === 'all'}">All groups</button><button data-filter="review" class="${filter === 'review' ? 'selected' : ''}" aria-pressed="${filter === 'review'}">Review referrals</button><button data-filter="ordinary" class="${filter === 'ordinary' ? 'selected' : ''}" aria-pressed="${filter === 'ordinary'}">Descriptive</button></div><label class="search">${icon('search')}<input id="content-search" type="search" aria-label="Search content groups" placeholder="Search content groups…" value="${esc(query)}"/></label></div><div class="table-scroll"><table><thead><tr><th scope="col">Content group</th><th scope="col">Messages</th><th scope="col">Share of sample</th><th scope="col">Label type</th></tr></thead><tbody id="content-rows">${contentRows()}</tbody></table></div><div class="panel-footer">Groups overlap. Health education is separate from explicit sexual content. Zero in the sample does not prove absence site-wide.</div></section>
@@ -225,9 +266,16 @@ function bind(): void {
 }
 onLangChange(() => { if (data) render(); });
 async function load(): Promise<void> {
-  const r = await fetch(new URL('../data/snapshot.json', import.meta.url), { cache: 'no-store' });
-  if (!r.ok) throw new Error('Could not load snapshot.');
-  data = validate(await r.json());
+  const [snapshotResponse, catalogResponse] = await Promise.all([
+    fetch(new URL('../data/snapshot.json', import.meta.url), { cache: 'no-store' }),
+    fetch(new URL('../data/catalog.json', import.meta.url), { cache: 'no-store' }),
+  ]);
+  if (!snapshotResponse.ok) throw new Error('Could not load snapshot.');
+  data = validate(await snapshotResponse.json());
+  if (catalogResponse.ok) {
+    const payload = await catalogResponse.json() as Catalog;
+    if (payload?.schemaVersion === 1 && Array.isArray(payload.datasets) && payload.productionReady === false) catalog = payload;
+  }
   render();
 }
 load().catch(() => {

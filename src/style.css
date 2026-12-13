@@ -6,6 +6,19 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sidebar,.topbar,.toolbar,.button,.table-controls,.toast,.skip-link{display:none!important}main{margin:0}.workspace{padding:0;max-width:none}.intro h1{font-size:22px}.intro h1 br{display:none}.intro-meta{padding:0}.notice{font-size:8px}.chart-grid,.analysis-grid,.quality-grid{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(4,1fr)}.kpi>strong{font-size:22px}.kpi-foot{font-size:7px}.panel,.kpi{box-shadow:none}.content-panel{break-inside:auto}.table-scroll{overflow:visible}.table-scroll table{min-width:0;white-space:normal}th,td{padding:8px;font-size:8px}.content-panel tr{break-inside:avoid}.methodology>div{grid-template-columns:1fr 1fr 1fr}.footer{display:flex}.donut-layout{flex-direction:column}.legend{grid-template-columns:1fr 1fr}.intro-meta strong{font-size:9px}.trend-chart{min-height:0}.panel-heading h2{font-size:11px}}
 
+.dataset-board{margin-bottom:23px}
+.dataset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.dataset-card{display:block;background:#fff;border:1px solid #e4eaf0;border-radius:11px;padding:16px 16px 14px;min-width:0}
+.dataset-card:hover{border-color:#b7d5cf;background:#f7fbfa}
+.dataset-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dataset-card h2{font-size:14px;color:#1d4256;line-height:1.6}
+.dataset-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:12px 0}
+.dataset-metrics div{display:flex;flex-direction:column;gap:2px}
+.dataset-metrics span{color:#8ea0ae;font-size:9px}
+.dataset-metrics strong{color:#23485c;font-size:13px;font-weight:700}
+.dataset-card p{color:#7f93a2;font-size:10px;line-height:1.7}
+@media(max-width:900px){.dataset-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.dataset-grid{grid-template-columns:1fr}}
 .analysis-report-link{margin-top:14px;padding:10px 15px;font-weight:700;box-shadow:0 5px 14px #087d701a}.analysis-report-link:hover{background:#f0f8f6;border-color:#8dbeb9;color:#096f66}@media(max-width:640px){.analysis-report-link{margin-top:12px;padding:9px 12px;font-size:9px}}
 
 /* Language direction shells */
